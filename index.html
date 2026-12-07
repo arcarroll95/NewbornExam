@@ -70,6 +70,17 @@ a.chip:hover{text-decoration:underline}
 .res .t{font-size:11px;text-transform:uppercase;color:var(--muted);margin-left:6px}
 .legend{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .hide{display:none!important}
+/* embryology tab */
+.periods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.period{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}.period b{display:block;font-size:14px}.period .wkb{color:var(--muted);font-size:12px}
+.sysf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.sysf button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:3px 10px;border-radius:12px;cursor:pointer}
+.sysf button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.ms{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin:0 0 10px;cursor:pointer}
+.ms:hover{border-color:var(--accent)}.ms.on{background:var(--chip);border-color:var(--hlline);border-left-color:var(--hlline)}
+.ms h4{margin:2px 0 6px;font-size:16px}.ms .wkb{font-size:12px;color:var(--muted)}.ms .sys{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-left:6px}
+.ms .lab{display:block;margin-top:6px}.ms p{margin:2px 0;font-size:14px}
+@media (max-width:820px){.periods{grid-template-columns:1fr}}
 /* ballard & growth tab */
 body.wide main{grid-template-columns:1fr;max-width:1200px}body.wide #babycol{display:none}
 .bsec{margin:0 0 30px}
@@ -111,6 +122,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
   <nav class="tabs" id="tabs">
     <a href="#" data-tab="exam" class="on">Exam</a>
     <a href="#ballard" data-tab="ballard">Ballard &amp; growth</a>
+    <a href="#embryo" data-tab="embryo">Embryology</a>
     <a href="tables.html">All tables</a>
     <a href="#sources" data-tab="sources">Sources</a>
   </nav>
@@ -140,6 +152,8 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
       <g class="rg" data-r="heart"><path class="s" d="M162 222 C150 212 146 200 154 195 C159 192 162 196 162 199 C162 196 165 192 170 195 C178 200 174 212 162 222 Z"/></g>
       <g class="rg" data-r="abdomen"><rect class="s" x="99" y="244" width="102" height="92" rx="22"/></g>
       <circle class="deco" cx="150" cy="290" r="4"/>
+      <g class="rg" data-r="liver"><path class="s" d="M104 252 C120 248 150 247 158 252 C156 262 140 272 104 288 Z"/></g>
+      <g class="rg" data-r="spleen"><ellipse class="s" cx="187" cy="262" rx="8" ry="13" transform="rotate(20 187 262)"/></g>
       <g class="rg" data-r="hips"><circle class="s" cx="117" cy="332" r="14"/><circle class="s" cx="183" cy="332" r="14"/></g>
       <g class="rg" data-r="genitalia"><ellipse class="s" cx="150" cy="344" rx="14" ry="11"/></g>
       <text class="lbl" x="150" y="490">Front</text>
@@ -149,6 +163,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
         <circle class="deco" cx="100" cy="88" r="64" style="fill:var(--skin)"/>
         <rect class="deco" x="48" y="160" width="104" height="170" rx="28" style="fill:var(--skin)"/>
         <g class="rg" data-r="back"><rect class="s" x="86" y="158" width="28" height="176" rx="12"/></g>
+        <g class="rg" data-r="kidneys"><path class="s" d="M64 222 C52 222 50 246 54 262 C58 276 76 276 78 262 C74 252 74 240 78 232 C78 226 72 222 64 222 Z"/><path class="s" d="M136 222 C148 222 150 246 146 262 C142 276 124 276 122 262 C126 252 126 240 122 232 C122 226 128 222 136 222 Z"/></g>
         <path class="deco" d="M100 338 L100 372"/>
         <ellipse class="deco" cx="76" cy="356" rx="26" ry="22" style="fill:var(--skin)"/>
         <ellipse class="deco" cx="124" cy="356" rx="26" ry="22" style="fill:var(--skin)"/>
@@ -170,6 +185,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
 <script src="data/conditions-2.js"></script>
 <script src="data/conditions-3.js"></script>
 <script src="data/ballard.js"></script>
+<script src="data/embryology.js"></script>
 <script>
 // FRAME: reads the NB tables and draws them. No medical content in this script.
 (function () {
@@ -265,6 +281,8 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
         return '<a class="chip" href="#f-' + x.f.id + '" title="' + esc(x.why) + '">' + esc(x.f.name) + "</a>";
       }).join("");
     }).join("") + "</div>";
+    var em = (NB.embryo || []).filter(function (m) { return (m.conds || []).indexOf(id) >= 0; });
+    if (em.length) h += "<h3>Where it starts in development</h3>" + em.map(function (m) { return '<a class="chip" href="#e-' + m.id + '">' + esc(m.name) + " (" + wkLabel(m) + ")</a>"; }).join("");
     if ((c.src || []).length) h += '<h3>Sources</h3><p class="meta">' + c.src.map(function (s) { return esc(S[s] ? S[s].ref : s); }).join("<br>") + "</p>";
     panel.innerHTML = h;
   }
@@ -273,6 +291,36 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     select(null); highlight([]);
     panel.innerHTML = "<h2>Sources</h2>" + NB.sources.map(function (s) { return '<p><b>' + esc(s.id) + "</b>: " + esc(s.ref) + "</p>"; }).join("") +
       '<p class="meta">For education only, not for clinical decisions.</p>';
+  }
+
+  // ---------- Embryology tab ----------
+  var E = { sys: "" };                                      // system filter (this visit only)
+  function wkLabel(m) {                                     // data are fertilization weeks; GA = +2
+    var f = m.wk === m.wkEnd ? "wk " + m.wk : "wk " + m.wk + "-" + m.wkEnd;
+    var g = m.wk === m.wkEnd ? "GA " + (m.wk + 2) : "GA " + (m.wk + 2) + "-" + (m.wkEnd + 2);
+    return m.id === "transition" ? "birth" : f + " · " + g;
+  }
+  function showEmbryo(focus) {
+    var rows = (NB.embryo || []).slice().sort(function (a, b) { return a.wk - b.wk || a.wkEnd - b.wkEnd; });
+    var systems = []; rows.forEach(function (m) { if (systems.indexOf(m.system) < 0) systems.push(m.system); });
+    var f = focus ? rows.filter(function (m) { return m.id === focus; })[0] : null;
+    select(null); highlight(f ? f.regions : []);
+    var h = "<h2>Embryology: the 80/20</h2><p class=\"meta\">The milestones behind newborn findings. Weeks are after fertilization (embryology books); GA = gestational age from the last period (+2). Click a milestone to light up where it shows on the baby.</p>" +
+      '<div class="periods">' + (NB.embryoPeriods || []).map(function (p) { return '<div class="period"><b>' + esc(p.name) + '</b><span class="wkb">' + wkLabel(p) + "</span><br>" + esc(p.what) + "<br><span class=\"meta\">" + esc(p.teratogen) + "</span></div>"; }).join("") + "</div>" +
+      '<div class="sysf" id="sysf"><button type="button" data-sys=""' + (E.sys ? "" : ' class="on"') + ">All</button>" + systems.map(function (s) { return '<button type="button" data-sys="' + esc(s) + '"' + (E.sys === s ? ' class="on"' : "") + ">" + esc(s) + "</button>"; }).join("") + "</div>";
+    rows.filter(function (m) { return !E.sys || m.system === E.sys || m.id === focus; }).forEach(function (m) {
+      h += '<div class="ms' + (m.id === focus ? " on" : "") + '" id="ms-' + m.id + '" data-e="' + m.id + '"><span class="wkb">' + wkLabel(m) + '</span><span class="sys">' + esc(m.system) + "</span><h4>" + esc(m.name) + "</h4>" +
+        '<span class="lab">What happens</span><p>' + esc(m.normal) + '</p><span class="lab">If it goes wrong</span><p>' + esc(m.wrong) + "</p>" +
+        (m.star ? '<p class="meta">⭐ ' + esc(m.star) + "</p>" : "") +
+        ((m.conds || []).length ? '<div style="margin-top:8px">' + m.conds.filter(function (c) { return C[c]; }).map(condChip).join("") + "</div>" : "") + "</div>";
+    });
+    h += '<h3>High-yield teratogens</h3><div class="bwrap"><table class="simple" style="min-width:560px"><thead><tr><th>Exposure</th><th>What it does</th><th>Conditions</th></tr></thead><tbody>' +
+      (NB.teratogens || []).map(function (t) { return "<tr><td><b>" + esc(t.name) + "</b></td><td>" + esc(t.effect) + "</td><td>" + (t.conds || []).filter(function (c) { return C[c]; }).map(condChip).join("") + "</td></tr>"; }).join("") +
+      '</tbody></table></div><p class="meta">⭐ Week numbers written from standard embryology texts from memory; check before presenting.</p>';
+    panel.innerHTML = h;
+    panel.querySelectorAll("#sysf button").forEach(function (b) { b.onclick = function () { E.sys = b.dataset.sys; showEmbryo(""); }; });
+    panel.querySelectorAll(".ms").forEach(function (d) { d.onclick = function (e) { if (e.target.closest("a")) return; go("e-" + d.dataset.e); }; });
+    if (f) { var el = document.getElementById("ms-" + focus); if (el) setTimeout(function () { el.scrollIntoView({ block: "center" }); }, 0); }
   }
 
   // ---------- Ballard & growth tab ----------
@@ -429,6 +477,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     else if (h.indexOf("c-") === 0) showCondition(h.slice(2));
     else if (h === "sources") { tab = "sources"; showSources(); }
     else if (h === "ballard") { tab = "ballard"; showBallard(); }
+    else if (h === "embryo" || h.indexOf("e-") === 0) { tab = "embryo"; showEmbryo(h.indexOf("e-") === 0 ? h.slice(2) : ""); if (h.indexOf("e-") === 0) { document.querySelectorAll("#tabs a[data-tab]").forEach(function (a) { a.classList.toggle("on", a.dataset.tab === tab); }); document.body.classList.remove("wide"); return; } }
     else showHome();
     document.querySelectorAll("#tabs a[data-tab]").forEach(function (a) { a.classList.toggle("on", a.dataset.tab === tab); });
     document.body.classList.toggle("wide", tab === "ballard");

@@ -7,7 +7,7 @@ updated: 2026-12-07
 **For the next Claude session (desktop, laptop or cloud): read this whole file first.** It is the complete record of what was asked, decided and built in the first session (Dec 7, 2026). Repo: https://github.com/arcarroll95/NewbornExam (public).
 
 ## Paste this to start the next session
-> Read `HANDOFF - Newborn Exam Explorer.md` in this repo and continue the Newborn Exam Explorer. Next step is presenter mode (step 2 under "Next steps"; the Ballard tab, step 3, is done). Run `git pull` first, and push when done.
+> Read `HANDOFF - Newborn Exam Explorer.md` in this repo and continue the Newborn Exam Explorer. Steps 1, 3 and the organ + embryology additions are done; presenter mode was dropped by the owner. Ask the owner what's next (see step 5 and the ⭐ check list). Run `git pull` first, and push when done.
 
 ---
 
@@ -58,6 +58,7 @@ Medical student. Concise and exam-oriented; learns by mechanism and discriminati
 | `data/conditions-2.js` | Conditions: blood and bilirubin, birth injury, brain and nerves, metabolic and endocrine. |
 | `data/conditions-3.js` | Conditions: lungs and airway, heart, gut and abdominal wall, kidney, bladder and genitals, eyes and ears, bones, skin and soft tissue. |
 | `index.html` | **The app (built Dec 7, desktop session).** SVG newborn (front view + small back view for back and anus; buttons under it for the whole-baby regions general, skin, neuro). Click a region → how / normal / findings grouped by kind with condition counts, prev/next region. Click a finding → see / why / next / linked condition chips. Click a condition → its card + every linked region pulses on the baby, with the findings listed per region. Hash routing (`#r-`, `#f-`, `#c-`, `#ballard`, `#sources`) so the back button and shared links work. Search box (regions, findings, conditions). ← → arrow keys step through regions in exam order. Functions: `drawBaby`, `showRegion`, `showFinding`, `showCondition`, `highlight`, `select`, `route`. No medical text in the code. |
+| `data/embryology.js` | **Built Dec 7 (desktop).** `embryoPeriods` (pre-embryonic / embryonic / fetal + teratogen meaning), `embryo` (22 milestones: `id, wk, wkEnd` in weeks after fertilization (page adds 2 for GA), `system, name, normal, wrong, regions[], conds[], star?`), `teratogens` (8 rows). Shown on the **Embryology** tab (`#embryo`, `#e-<id>`): click a milestone → its regions light up on the baby; condition cards automatically list "Where it starts in development" from `conds`. 80/20 only, by owner request. |
 | `data/ballard.js` | **Built Dec 7 (desktop).** Tables `ballardItems` (6 neuromuscular + 6 physical, genitals split male/female; each score with a description, plus how / why / star), `ballardWeeks` (score → weeks), `ballardNotes`, `sizeClasses` (SGA/AGA/LGA with why, risks, next step, link to a condition), `gaClasses` (preterm → post-term with `min` weeks), `growthSchematic` (rounded teaching percentiles, NOT a clinical chart), `reflexes` (10 rows with appears/gone text + `appearsMo`/`goneMo` for the timeline), `refImages`. `_core.js` now lets `NB.add` create new tables. |
 | `tables.html` | Review page. Tabs: Head-to-toe exam (a table per region), Conditions (by category, each with clickable "on the baby" chips), Sources. Filter box. Built-in data checks banner. This becomes the app's "All tables" tab. |
 | `tools/serve.ps1` | Tiny PowerShell static server for previewing in the Claude browser pane. |
@@ -106,7 +107,7 @@ Medical student. Concise and exam-oriented; learns by mechanism and discriminati
    - Right: a panel. Click a region → its `how` and `normal`, then findings grouped by kind (color-coded like `tables.html`). Click a finding → see, why, next and linked condition chips. Click a condition → its card, with **every linked region highlighted on the baby** (from `condFindings`).
    - Header tabs: Exam | Ballard & growth | All tables (`tables.html`) | Sources. Search box.
    - Keep the code in small functions: `drawBaby`, `showRegion`, `showFinding`, `showCondition`, `highlight(regionIds)`. No medical text in code.
-2. **Presenter mode:** a toggle (or `?present`). Arrow keys step through regions in `n` order and, within each region, its abnormal and emergency findings. Each step shows the finding → linked conditions → mechanism → next step. Large font; the baby stays visible with the current region lit.
+2. ❌ **Dropped Dec 7 by the owner** ("don't really care for it"); the ← → keys already walk the regions. Original idea: **Presenter mode:** a toggle (or `?present`). Arrow keys step through regions in `n` order and, within each region, its abnormal and emergency findings. Each step shows the finding → linked conditions → mechanism → next step. Large font; the baby stays visible with the current region lit.
 3. ✅ **Done Dec 7 (desktop): Ballard & growth tab** (`#ballard`, full-width; the baby hides on this tab). Interactive scorer (click a box per row, male/female toggle, running total → estimated weeks + GA category), score → weeks strip, birth-weight box that places a dot on a schematic percentile chart and labels SGA/AGA/LGA, size cards, reflex timeline + table, and a reference-figures section that only appears if `images/ballard.png` / `images/growth-chart.png` exist (git-ignored; owner drops his copies there). Physical-item wording was checked against the clerkship's Karlsen gestational-age slides; neuromuscular angles and reflex ages are from memory and starred. Original spec:
    - New `data/ballard.js`:
      - 6 neuromuscular items: posture, square window, arm recoil, popliteal angle, scarf sign, heel to ear.
@@ -123,6 +124,10 @@ Medical student. Concise and exam-oriented; learns by mechanism and discriminati
    - CSV download of each table
    - mobile layout polish
 
+### Added Dec 7 (desktop), owner request
+- **Organs as their own regions:** `liver` (13), `spleen` (14), `kidneys` (15, "Kidneys, bladder & urine", drawn on the back view); later regions renumbered (genitalia 16 … neuro 21). The old `hepatosplenomegaly` finding was split into `hepatomegaly` (liver) and `splenomegaly` (spleen); `abdominal-mass` moved to kidneys; new findings `liver-normal`, `liver-left` (situs → PCD), `spleen-normal`, `kidneys-normal`, `no-void`, `distended-bladder`. Counts now: 21 regions, 165 findings, 130 conditions, 386 links; tables.html checks all pass.
+- **Embryology tab** (see files table).
+
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
 - Pulse-ox screen cutoffs (AAP 2020)
@@ -131,6 +136,7 @@ None of these were looked up row by row; the rest is standard Nelson / AAP / CDC
 - ROP screening start
 - DDH ultrasound timing
 - The reflex-timeline ages above
+- Embryology week numbers in `data/embryology.js` and the spleen-size cutoff in the spleen region
 - The Ballard score → weeks table and the neuromuscular angles in `data/ballard.js`
 - The schematic growth percentiles (rounded teaching values; label says so)
 
