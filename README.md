@@ -9,6 +9,6 @@ An interactive head-to-toe newborn physical exam for learning: each exam region 
 - `tables.html`: reads the tables and draws them; contains no medical content. It also checks that every link resolves.
 
 ## Status
-Content tables done (18 regions, 158 findings, 130 conditions). Clickable newborn (`index.html`) done. In progress: presenter mode, Ballard / gestational-age tab.
+Content tables done (18 regions, 158 findings, 130 conditions). Clickable newborn (`index.html`) done. Ballard & growth tab done (gestational-age scorer, size for gestational age, primitive reflex timeline). In progress: presenter mode.
 
 For education only, not for clinical decisions. Sources are listed in `data/regions.js` and on the Sources tab.

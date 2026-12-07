@@ -24,7 +24,7 @@ input[type=search]{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(
 main{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:20px;max-width:1400px;margin:0 auto;padding:16px}
 #babycol{position:sticky;top:70px;align-self:start}
 #baby{width:100%;height:auto;display:block;max-height:calc(100vh - 170px)}
-#panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;min-height:60vh}
+#panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;min-height:60vh}
 /* baby regions */
 .rg{cursor:pointer}
 .rg .s{fill:var(--skin);stroke:var(--outline);stroke-width:1.5;transition:fill .15s}
@@ -69,6 +69,39 @@ a.chip:hover{text-decoration:underline}
 .res{list-style:none;padding:0;margin:0}.res li{margin:4px 0}
 .res .t{font-size:11px;text-transform:uppercase;color:var(--muted);margin-left:6px}
 .legend{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hide{display:none!important}
+/* ballard & growth tab */
+body.wide main{grid-template-columns:1fr;max-width:1200px}body.wide #babycol{display:none}
+.bsec{margin:0 0 30px}
+.bnotes{color:var(--muted);font-size:14px;margin:4px 0 0;padding-left:18px}
+.btools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.btools button,.seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 11px;border-radius:8px;cursor:pointer}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.bwrap{overflow-x:auto}
+table.bt{border-collapse:separate;border-spacing:4px;width:100%;min-width:900px;table-layout:fixed}
+table.bt th{font-size:12px;color:var(--muted);font-weight:600;text-align:center}
+table.bt th.it{width:190px;text-align:left}
+table.bt td.it{vertical-align:top;font-weight:600;font-size:14px}
+table.bt td.it details{font-weight:400;font-size:12.5px;color:var(--muted)}
+table.bt td.it summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+table.bt td.grp{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:12px}
+button.cell{width:100%;height:100%;min-height:58px;font:inherit;font-size:12.5px;line-height:1.3;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 6px;cursor:pointer;vertical-align:top}
+button.cell:hover{border-color:var(--accent)}
+button.cell.on{background:var(--sel);border-color:var(--accent);font-weight:600}
+.result{position:sticky;bottom:0;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;z-index:2}
+.result .big{font-size:24px;font-weight:700}
+table.simple{border-collapse:collapse;width:100%}table.simple th,table.simple td{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}
+table.simple th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-top:none}
+.wk{display:flex;flex-wrap:wrap;gap:4px}.wk span{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:13.5px}.wk span.on{background:var(--sel);border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}.card h4{margin:0 0 6px;font-size:15px}.card .lab{display:block;margin-top:6px}
+svg.chart{width:100%;max-width:640px;height:auto;display:block}
+.ax{stroke:var(--line);stroke-width:1}.axt{fill:var(--muted);font-size:11px}
+.p50{stroke:var(--accent);stroke-width:2;fill:none}.p1090{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+.band{fill:var(--chip)}.dot{fill:var(--emergency);stroke:var(--bg);stroke-width:2}
+.tl-bar{fill:var(--accent);opacity:.75}.tl-open{fill:url(#fade)}.tl-term{stroke:var(--emergency);stroke-width:1.5;stroke-dasharray:3 3}
+.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.imgs figure{margin:0}.imgs img{width:100%;border:1px solid var(--line);border-radius:8px}.imgs figcaption{font-size:12.5px;color:var(--muted)}
 @media (max-width:820px){main{grid-template-columns:1fr}#babycol{position:static}#baby{max-height:52vh}.grid{grid-template-columns:1fr}.lab{padding-top:6px}}
 </style>
 </head>
@@ -136,6 +169,7 @@ a.chip:hover{text-decoration:underline}
 <script src="data/conditions-1.js"></script>
 <script src="data/conditions-2.js"></script>
 <script src="data/conditions-3.js"></script>
+<script src="data/ballard.js"></script>
 <script>
 // FRAME: reads the NB tables and draws them. No medical content in this script.
 (function () {
@@ -241,9 +275,136 @@ a.chip:hover{text-decoration:underline}
       '<p class="meta">For education only, not for clinical decisions.</p>';
   }
 
+  // ---------- Ballard & growth tab ----------
+  var B = { picks: {}, sex: "male", weight: "" };          // scorer state (this visit only)
+  function lerp(rows, xKey, yKey, x) {                     // straight-line read between table rows
+    rows = rows.slice().sort(function (a, b) { return a[xKey] - b[xKey]; });
+    if (x <= rows[0][xKey]) return rows[0][yKey];
+    for (var i = 1; i < rows.length; i++) if (x <= rows[i][xKey]) { var a = rows[i - 1], b = rows[i]; return a[yKey] + (b[yKey] - a[yKey]) * (x - a[xKey]) / (b[xKey] - a[xKey]); }
+    return rows[rows.length - 1][yKey];
+  }
+  function ballardItemsNow() { return (NB.ballardItems || []).filter(function (it) { return !it.sex || it.sex === B.sex; }); }
+  function ballardTotal() {
+    var items = ballardItemsNow(), t = { all: 0, nm: 0, ph: 0, n: 0, of: items.length };
+    items.forEach(function (it) { var s = B.picks[it.id]; if (s == null) return; t.all += s; t.n++; if (it.group === "neuromuscular") t.nm += s; else t.ph += s; });
+    return t;
+  }
+  function gaClassFor(w) { var c = null; (NB.gaClasses || []).forEach(function (g) { if (w >= g.min) c = g; }); return c; }
+
+  function scorerHtml() {
+    var items = ballardItemsNow(), all = [];
+    items.forEach(function (it) { it.scores.forEach(function (s) { if (all.indexOf(s.s) < 0) all.push(s.s); }); });
+    all.sort(function (a, b) { return a - b; });
+    var h = '<div class="bwrap"><table class="bt"><thead><tr><th class="it">Item</th>' + all.map(function (s) { return "<th>" + s + "</th>"; }).join("") + "</tr></thead><tbody>";
+    ["neuromuscular", "physical"].forEach(function (g) {
+      h += '<tr><td class="grp" colspan="' + (all.length + 1) + '">' + g + " maturity</td></tr>";
+      items.filter(function (it) { return it.group === g; }).forEach(function (it) {
+        h += '<tr><td class="it">' + esc(it.name) + "<details><summary>how &amp; why</summary><b>How:</b> " + esc(it.how) + "<br><b>Why:</b> " + esc(it.why) + (it.star ? "<br>⭐ " + esc(it.star) : "") + "</details></td>";
+        all.forEach(function (s) {
+          var sc = it.scores.filter(function (x) { return x.s === s; })[0];
+          h += "<td>" + (sc ? '<button type="button" class="cell' + (B.picks[it.id] === s ? " on" : "") + '" data-it="' + it.id + '" data-s="' + s + '">' + esc(sc.d) + "</button>" : "") + "</td>";
+        });
+        h += "</tr>";
+      });
+    });
+    return h + "</tbody></table></div>";
+  }
+  function resultHtml() {
+    var t = ballardTotal();
+    if (!t.n) return '<div class="result" id="bres"><span class="meta">Click one box per row. The total and estimated gestational age appear here.</span></div>';
+    var w = lerp(NB.ballardWeeks, "score", "weeks", t.all), g = gaClassFor(w);
+    return '<div class="result" id="bres"><span>Total <span class="big">' + t.all + "</span></span><span>Estimated age <span class=\"big\">≈ " + w.toFixed(1) + " wk</span></span>" +
+      (g ? "<span><b>" + esc(g.name) + '</b> <span class="meta">' + esc(g.range) + "</span></span>" : "") +
+      '<span class="meta">neuromuscular ' + t.nm + " · physical " + t.ph + " · " + t.n + " of " + t.of + " items scored" + (t.n < t.of ? " (incomplete: estimate runs low)" : "") + "</span></div>";
+  }
+  function chartHtml() {
+    var G = NB.growthSchematic || []; if (!G.length) return "";
+    var W = 640, H = 330, L = 52, Rm = 16, T = 14, Bm = 40, x0 = 24, x1 = 44, y1 = 5000;
+    var X = function (wk) { return L + (wk - x0) / (x1 - x0) * (W - L - Rm); }, Y = function (g) { return T + (1 - g / y1) * (H - T - Bm); };
+    var line = function (k) { return G.map(function (r, i) { return (i ? "L" : "M") + X(r.weeks).toFixed(1) + " " + Y(r[k]).toFixed(1); }).join(" "); };
+    var band = line("p90") + " " + G.slice().reverse().map(function (r) { return "L" + X(r.weeks).toFixed(1) + " " + Y(r.p10).toFixed(1); }).join(" ") + " Z";
+    var h = '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Schematic birth-weight percentiles by gestational age"><path class="band" d="' + band + '"/>';
+    for (var wk = 24; wk <= 44; wk += 4) h += '<line class="ax" x1="' + X(wk) + '" y1="' + T + '" x2="' + X(wk) + '" y2="' + (H - Bm) + '"/><text class="axt" x="' + X(wk) + '" y="' + (H - Bm + 16) + '" text-anchor="middle">' + wk + "</text>";
+    for (var g = 0; g <= y1; g += 1000) h += '<line class="ax" x1="' + L + '" y1="' + Y(g) + '" x2="' + (W - Rm) + '" y2="' + Y(g) + '"/><text class="axt" x="' + (L - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + g + "</text>";
+    h += '<path class="p1090" d="' + line("p10") + '"/><path class="p50" d="' + line("p50") + '"/><path class="p1090" d="' + line("p90") + '"/>';
+    var last = G[G.length - 1];
+    h += '<text class="axt" x="' + (X(last.weeks) + 4) + '" y="' + Y(last.p90) + '">90th</text><text class="axt" x="' + (X(last.weeks) + 4) + '" y="' + Y(last.p50) + '">50th</text><text class="axt" x="' + (X(last.weeks) + 4) + '" y="' + Y(last.p10) + '">10th</text>';
+    h += '<text class="axt" x="' + ((W + L) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">gestational age (weeks)</text><text class="axt" x="12" y="' + (T + 4) + '">grams</text>';
+    var t = ballardTotal(), wt = parseFloat(B.weight);
+    if (t.n && wt > 0) { var wkB = lerp(NB.ballardWeeks, "score", "weeks", t.all); h += '<circle class="dot" cx="' + X(Math.min(x1, Math.max(x0, wkB))) + '" cy="' + Y(Math.min(y1, wt)) + '" r="7"/>'; }
+    return h + "</svg>";
+  }
+  function sizeVerdict() {
+    var t = ballardTotal(), wt = parseFloat(B.weight); if (!t.n || !(wt > 0)) return "Score the baby above and enter a birth weight to place a dot.";
+    var wk = lerp(NB.ballardWeeks, "score", "weeks", t.all), G = NB.growthSchematic, w = Math.min(G[G.length - 1].weeks, Math.max(G[0].weeks, wk));
+    var p10 = lerp(G, "weeks", "p10", w), p90 = lerp(G, "weeks", "p90", w), id = wt < p10 ? "sga" : wt > p90 ? "lga" : "aga";
+    var c = (NB.sizeClasses || []).filter(function (s) { return s.id === id; })[0];
+    return "At ≈ " + wk.toFixed(1) + " weeks, " + wt + " g lands as <b>" + esc(c ? c.name : id) + "</b> on this schematic (10th ≈ " + Math.round(p10) + " g, 90th ≈ " + Math.round(p90) + " g). Use a real growth chart for patients.";
+  }
+  function reflexTimelineHtml() {
+    var rf = NB.reflexes || []; if (!rf.length) return "";
+    var W = 640, rowH = 24, L = 210, Rm = 14, T = 22, x0 = -3, x1 = 24, H = T + rf.length * rowH + 30;
+    var X = function (m) { return L + (m - x0) / (x1 - x0) * (W - L - Rm); };
+    var h = '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Primitive reflex timeline"><defs><linearGradient id="fade"><stop offset="0" stop-color="var(--accent)" stop-opacity=".75"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>';
+    [-3, 0, 3, 6, 9, 12, 18, 24].forEach(function (m) { h += '<line class="ax" x1="' + X(m) + '" y1="' + T + '" x2="' + X(m) + '" y2="' + (H - 26) + '"/><text class="axt" x="' + X(m) + '" y="' + (H - 10) + '" text-anchor="middle">' + (m < 0 ? (40 + m * 4.3).toFixed(0) + " wk GA" : m === 0 ? "birth" : m + " mo") + "</text>"; });
+    h += '<line class="tl-term" x1="' + X(0) + '" y1="' + (T - 10) + '" x2="' + X(0) + '" y2="' + (H - 26) + '"/>';
+    rf.forEach(function (r, i) {
+      var y = T + i * rowH, a = X(Math.max(x0, r.appearsMo)), b = r.goneMo == null ? X(x1) : X(Math.min(x1, r.goneMo));
+      h += '<text class="axt" x="' + (L - 8) + '" y="' + (y + 15) + '" text-anchor="end" style="font-size:12px;fill:var(--ink)">' + esc(r.name.split(" (")[0]) + "</text>" +
+        '<rect class="' + (r.goneMo == null ? "tl-open" : "tl-bar") + '" x="' + a + '" y="' + (y + 5) + '" width="' + Math.max(3, b - a) + '" height="13" rx="4"/>';
+    });
+    return h + "</svg>";
+  }
   function showBallard() {
     select(null); highlight([]);
-    panel.innerHTML = '<h2>Ballard &amp; growth</h2><p class="meta">Coming next: gestational-age scorer (6 neuromuscular + 6 physical items), SGA / AGA / LGA, and the primitive reflex timeline.</p>';
+    var h = "<h2>Ballard &amp; growth</h2>";
+    h += '<section class="bsec"><h3>Gestational age: New Ballard Score</h3><ul class="bnotes">' + (NB.ballardNotes || []).map(function (n) { return "<li>" + esc(n.text) + "</li>"; }).join("") + "</ul>" +
+      '<div class="btools"><span class="seg" id="bsex"><button type="button" data-sex="male"' + (B.sex === "male" ? ' class="on"' : "") + '>Male</button><button type="button" data-sex="female"' + (B.sex === "female" ? ' class="on"' : "") + '>Female</button></span>' +
+      '<button type="button" id="breset">Clear scores</button></div>' + scorerHtml() + resultHtml() + "</section>";
+    h += '<section class="bsec"><h3>Score → weeks</h3><div class="wk" id="bwk">' + (NB.ballardWeeks || []).map(function (r) { return '<span data-w="' + r.weeks + '">' + r.score + " → " + r.weeks + " wk</span>"; }).join("") + "</div>" +
+      '<table class="simple" style="margin-top:12px"><thead><tr><th>Category</th><th>Gestational age</th></tr></thead><tbody>' + (NB.gaClasses || []).map(function (g) { return "<tr><td>" + esc(g.name) + "</td><td>" + esc(g.range) + "</td></tr>"; }).join("") + "</tbody></table></section>";
+    h += '<section class="bsec"><h3>Size for gestational age</h3><div class="btools"><label>Birth weight (g) <input type="number" id="bweight" min="300" max="6000" step="10" value="' + esc(B.weight) + '" style="width:110px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"></label><span id="bverdict" class="meta">' + sizeVerdict() + "</span></div>" +
+      '<div id="bchart">' + chartHtml() + '</div><p class="meta">Schematic percentile curves with rounded values, for teaching only: plot real babies on a validated chart (Fenton for preterm, WHO after birth).</p><div class="cards">' +
+      (NB.sizeClasses || []).map(function (c) {
+        return '<div class="card"><h4>' + esc(c.name) + "</h4>" + esc(c.def) + '<span class="lab">Why</span>' + esc(c.why) + '<span class="lab">Risks</span>' + esc(c.risks) + '<span class="lab">Next step</span>' + esc(c.next) +
+          (c.link && C[c.link.slice(2)] ? '<div style="margin-top:8px">' + condChip(c.link.slice(2)) + "</div>" : "") + "</div>";
+      }).join("") + "</div></section>";
+    h += '<section class="bsec"><h3>Primitive reflexes: when they come and go</h3>' + reflexTimelineHtml() +
+      '<p class="meta">Bars run from when the reflex appears to when it should be gone; the faded bar persists for life. Dashed line = term birth. ⭐ Ages written from memory: check before the talk.</p>' +
+      '<div class="bwrap"><table class="simple" style="min-width:760px"><thead><tr><th>Reflex</th><th>How / response</th><th>Appears</th><th>Gone by</th><th>If absent, asymmetric or persistent</th></tr></thead><tbody>' +
+      (NB.reflexes || []).map(function (r) { return "<tr><td><b>" + esc(r.name) + "</b></td><td>" + esc(r.how) + " " + esc(r.response) + "</td><td>" + esc(r.appears) + "</td><td>" + esc(r.gone) + "</td><td>" + esc(r.meaning) + "</td></tr>"; }).join("") +
+      "</tbody></table></div></section>";
+    h += '<section class="bsec hide" id="bimgs"><h3>Reference figures (local copy only)</h3><div class="imgs">' + (NB.refImages || []).map(function (im) {
+      return '<figure><img src="' + esc(im.file) + '" alt="' + esc(im.caption) + '" data-img><figcaption>' + esc(im.caption) + ". " + esc(im.cite) + "</figcaption></figure>";
+    }).join("") + "</div></section>";
+    panel.innerHTML = h;
+    wireBallard();
+  }
+  function wireBallard() {
+    var refresh = function () {
+      document.getElementById("bres").outerHTML = resultHtml();
+      document.getElementById("bchart").innerHTML = chartHtml();
+      document.getElementById("bverdict").innerHTML = sizeVerdict();
+      var t = ballardTotal(), w = t.n ? Math.round(lerp(NB.ballardWeeks, "score", "weeks", t.all) / 2) * 2 : null;
+      document.querySelectorAll("#bwk span").forEach(function (s) { s.classList.toggle("on", +s.dataset.w === w); });
+    };
+    panel.querySelectorAll("button.cell").forEach(function (b) {
+      b.onclick = function () {
+        var it = b.dataset.it, s = +b.dataset.s;
+        if (B.picks[it] === s) delete B.picks[it]; else B.picks[it] = s;
+        panel.querySelectorAll('button.cell[data-it="' + it + '"]').forEach(function (x) { x.classList.toggle("on", B.picks[it] === +x.dataset.s); });
+        refresh();
+      };
+    });
+    panel.querySelectorAll("#bsex button").forEach(function (b) { b.onclick = function () { B.sex = b.dataset.sex; showBallard(); }; });
+    document.getElementById("breset").onclick = function () { B.picks = {}; showBallard(); };
+    document.getElementById("bweight").oninput = function () { B.weight = this.value; refresh(); };
+    var imgs = panel.querySelectorAll("img[data-img]"), shown = 0, done = 0;
+    imgs.forEach(function (im) {
+      var fin = function (ok) { if (ok) shown++; else im.parentNode.classList.add("hide"); if (++done === imgs.length && shown) document.getElementById("bimgs").classList.remove("hide"); };
+      if (im.complete && im.naturalWidth) fin(true); else { im.onload = function () { fin(true); }; im.onerror = function () { fin(false); }; }
+    });
+    refresh();
   }
 
   function showSearch(q) {
@@ -270,6 +431,7 @@ a.chip:hover{text-decoration:underline}
     else if (h === "ballard") { tab = "ballard"; showBallard(); }
     else showHome();
     document.querySelectorAll("#tabs a[data-tab]").forEach(function (a) { a.classList.toggle("on", a.dataset.tab === tab); });
+    document.body.classList.toggle("wide", tab === "ballard");
     if (window.innerWidth <= 820 && h) panel.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
   }
 
@@ -279,7 +441,7 @@ a.chip:hover{text-decoration:underline}
   var q = document.getElementById("q"), qt;
   q.addEventListener("input", function () { clearTimeout(qt); qt = setTimeout(function () { var v = q.value.trim(); if (v.length > 1) showSearch(v); else route(); }, 150); });
   document.addEventListener("keydown", function (e) {
-    if (e.target === q || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.body.classList.contains("wide") || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     var i = current ? order.indexOf(R[current]) : -1;
     i = e.key === "ArrowRight" ? Math.min(order.length - 1, i + 1) : Math.max(0, i - 1);
