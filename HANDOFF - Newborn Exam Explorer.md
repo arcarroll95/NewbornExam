@@ -4,52 +4,135 @@ updated: 2026-12-07
 ---
 # HANDOFF: Newborn Exam Explorer
 
-For any Claude Code session (laptop or desktop): read this first, then the files below. Built Dec 7, 2026.
+**For the next Claude session (desktop, laptop or cloud): read this whole file first.** It is the complete record of what was asked, decided and built in the first session (Dec 7, 2026). Repo: https://github.com/arcarroll95/NewbornExam (public).
 
-## Goal
-A standalone web page: a simple drawing of a newborn; click a body region → the findings for that part of the exam (normal / variant / abnormal / emergency) → click a finding → the conditions it points to → click a condition → it lights up every region on the baby where it shows. Rooted in the literature, head-to-toe, plus a Ballard / gestational-age tab.
-- **Use:** personal review and a **faculty presentation on Wed Dec 9, 2026**. The talk is a demo of the tool: walk the newborn exam head to toe, explaining abnormal findings, conditions, pathophysiology and the best next step for diagnosis and treatment.
-- **Public:** the repo is public (github.com/arcarroll95/NewbornExam). Wanted: a public link (claude.ai artifact share for Wednesday; GitHub Pages later). So **no qbank content, nothing personal**, and no hard dependency on Obsidian or Anki.
+## Paste this to start the next session
+> Read `HANDOFF - Newborn Exam Explorer.md` in this repo and continue the Newborn Exam Explorer. Next step is the clickable baby app (step 1 under "Next steps"). Run `git pull` first, and push when done.
 
-## Decisions made
-1. **Building analogy:** all medical content lives only in `data/*.js` tables (one row per fact). Page code only reads and draws them. Adding a condition = adding a row.
-2. **Data are `.js` files, not `.json`.** Browsers block JSON loading from a double-clicked local file; `.js` works with no server.
-3. **Connections live in one place:** each finding's `links` list (`{c: condition id, why}`). A condition's "on the baby" list is computed from those links, not stored twice.
-4. **Vault and Anki links are optional:** planned as a private `my-study.js` that stays local only (git-ignored); when missing (public copy), the buttons don't show. Not built yet.
-5. **Images:** the New Ballard Score figure (Ballard 1991) and the Lubchenco/Battaglia growth curve are copyrighted. Show the reference copies **only in the local copy** used for presenting (`images/` is git-ignored), with a citation on screen. The public version uses our own simple SVG redraws. Fenton 2013 chart licensing: unchecked.
-6. **Art:** our own bare-bones SVG baby with correct newborn proportions. No stock images (watermarked / copyrighted).
+---
 
-## Files (this folder)
+## 1. What the owner asked for (in their words, condensed)
+- "A super good review of multisystem conditions and how they connect": click a part of the physical exam → click a finding (normal vs abnormal) → see the conditions it could point to → click a condition → **it shows on the baby everything that could be wrong** with that condition.
+- Anatomically correct, rooted in the actual scientific literature, covering a **full newborn exam**: "basically everything that could go wrong in a newborn, who what where when why how."
+- A basic standalone website, like a local HTML file. Any code is fine. **Art can be bare-bones; the information is the point.**
+- **"Centralized tables… the building analogy… not a bunch of overlapping slop code."**
+- Also a **gestational age system like the Ballard scale**: full neuromuscular and physical maturity, *why* we see each sign, and the reflexes shown.
+- Wants to **upload the images from the New Ballard maturity rating and the intrauterine growth chart** to compare and reference them.
+- **Public link** (GitHub or similar). Hard linking to Obsidian or Anki matters less; the tables just need to be viewable (a button to see all tables).
+- **Deadline: ready by Wed Dec 9, 2026 for a faculty presentation.** The talk is showing off the tool: go through the newborn exam fully, explaining each abnormal finding (what we're looking for, what conditions, the pathophysiology that ties in), all the way to the best next step for diagnostics and treatment.
+- Asked that the **content skeleton be finished first and very thorough** ("head to toe… COMPLETE"), then build the app around it. **That skeleton is done.**
+
+## 2. How the owner likes to work
+Medical student. Concise and exam-oriented; learns by mechanism and discrimination; likes comparison tables. No padding, no in-chat quiz questions. Wants honest corrections. Make the edits, then report briefly what changed and what they need to decide. Flag uncertain facts instead of stating them as settled.
+
+## 3. Decisions made
+1. **Building analogy.**
+   - **Foundation:** all medical content lives only in `data/*.js` tables, one row per fact.
+   - **Frame:** the page code only reads and draws the tables; it never contains medical facts.
+   - **Rooms:** the views.
+   - **Paint:** CSS.
+   - Adding a condition = adding a row.
+2. **Data are `.js`, not `.json`.** Browsers block `fetch` of JSON from a double-clicked local file; `<script src>` of `.js` works with no server.
+3. **Connections live in one place:** each finding's `links` list. A condition's "on the baby" list is computed from those links at load, never stored twice. Multisystem syndromes light up all regions automatically.
+4. **Public repo:**
+   - No qbank (UWorld, NBME, AMBOSS) content.
+   - No personal details.
+   - No hard dependency on Obsidian or Anki.
+   - Vault and Anki buttons are planned as a private `my-study.js`, git-ignored and loaded if present. When it's missing, the buttons don't render.
+5. **Images:**
+   - The New Ballard Score figure (Ballard 1991) and the Lubchenco/Battaglia growth curve are copyrighted.
+   - The owner's copies go in `images/`, which is git-ignored and local only. They are shown in the local presenting copy with a citation on screen.
+   - The public version uses our own simple SVG redraws.
+   - Fenton 2013 chart licensing: unchecked.
+6. **Art:** our own simple SVG newborn with correct proportions (head about 1/4 of body length, flexed limbs). A stock image the owner pasted was watermarked and copyrighted, so it isn't used.
+7. **Scope cut agreed for Wednesday:** the content is complete. The app needs the baby, the panels, presenter mode and the Ballard tab; polish comes later.
+
+## 4. What exists now
 | File | What |
 |---|---|
-| `data/_core.js` | Defines `NB` and `NB.add(table, rows)`. |
-| `data/regions.js` | 18 exam regions (`id, n, name, how, normal`) + the `sources` table. |
-| `data/findings-1-head.js` | Findings: general, skin, head, face, eyes, ears, nose, mouth, neck. |
-| `data/findings-2-body.js` | Findings: chest, heart, abdomen, genitalia, anus, back, hips, limbs, neuro. |
-| `data/conditions-1/2/3.js` | 130 conditions (`id, name, cat, who, patho, dx, tx, mimic, src, star?`). |
-| `tables.html` | Review page: exam tables by region, conditions by category, sources, filter, built-in link checks. |
+| `data/_core.js` | Defines `window.NB = {regions, findings, conditions, sources}` and `NB.add(table, rows)`. Load first. |
+| `data/regions.js` | 18 exam regions + the `sources` table (17 refs: Nelson, StatPearls, AAP bilirubin 2022, AAP CCHD 2020, AAP DDH 2016, AAP EOS 2018, AAP hypoglycemia 2011, JCIH 2019, AAP red reflex, CDC STI 2021, Red Book, AAP hemangioma 2019, AAP NAS 2020, AUA cryptorchidism 2014, AAP HIE 2014, DSD 2016, Ballard 1991). |
+| `data/findings-1-head.js` | Findings for general, skin, head, face, eyes, ears, nose, mouth, neck. |
+| `data/findings-2-body.js` | Findings for chest, heart, abdomen, genitalia, anus, back, hips, limbs, neuro. |
+| `data/conditions-1.js` | Conditions: genetic and syndromes, growth and maternal, infection. |
+| `data/conditions-2.js` | Conditions: blood and bilirubin, birth injury, brain and nerves, metabolic and endocrine. |
+| `data/conditions-3.js` | Conditions: lungs and airway, heart, gut and abdominal wall, kidney, bladder and genitals, eyes and ears, bones, skin and soft tissue. |
+| `tables.html` | Review page. Tabs: Head-to-toe exam (a table per region), Conditions (by category, each with clickable "on the baby" chips), Sources. Filter box. Built-in data checks banner. This becomes the app's "All tables" tab. |
+| `tools/serve.ps1` | Tiny PowerShell static server for previewing in the Claude browser pane. |
+| `README.md` | Public description. |
+| `.gitignore` | `images/`, `my-study.js`, OS clutter. |
 
-Finding fields: `id, region, name, kind (normal/variant/abnormal/emergency), see, why, next, links[]`. Rows are strict JSON (double quotes, no double quotes inside text).
+**Counts (Dec 7):** 18 regions, 158 findings, 130 conditions, 372 finding → condition links. The page's checks report every link resolving, every abnormal or emergency finding linked, and every condition reached by at least one finding.
 
-**Status Dec 7:** 18 regions, 158 findings, 130 conditions, 372 links. The page's own checks show every link resolving, every abnormal finding linked, and every condition reached by at least one finding.
+### Schema (strict JSON rows: double-quoted keys, no double quotes inside text)
+- **Region:** `id, n (exam order), name, how (technique), normal (what normal looks like)`. Region ids:
+  - `general`, `skin`, `head`, `face`, `eyes`, `ears`, `nose`, `mouth`, `neck`
+  - `chest`, `heart`, `abdomen`, `genitalia`, `anus`, `back`, `hips`, `limbs`, `neuro`
+- **Finding:** `id, region, name, kind, see, why, next, links`.
+  - `kind` is `normal`, `variant`, `abnormal` or `emergency`.
+  - `see` = what you see; `why` = mechanism; `next` = next step.
+  - `links` = `[{"c": "<condition id>", "why": "<one line>"}]`.
+- **Condition:** `id, name, cat, who, patho, dx, tx, mimic, src, star (optional)`.
+  - `patho` = the normal → disruption → finding chain; `dx` = best next test; `tx` = management; `mimic` = look-alike and how to tell them apart.
+  - `src` = an array of source ids. `star` = a ⭐ check note shown on the page.
+- **Source:** `id, ref`.
 
-## How to open
-- Double-click `tables.html` in File Explorer (default browser).
-- Claude Code browser pane: `preview_start` name `newborn-exam` (in `.claude/launch.json`; server script `_review/Claude Code/tools/serve.ps1`, port 8766). The pane shows local files as snapshots that skip the data files, so it needs the server.
+## 5. How to open and preview
+- **Owner:** double-click `tables.html` (default browser). No server needed.
+- **Claude browser pane:** it opens local files as a `data:` snapshot that skips the data scripts, so it shows empty tables. Serve the folder instead:
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File tools/serve.ps1 -Root "<this folder>" -Port 8766`
+  - Or add it to `.claude/launch.json` and use `preview_start`. The laptop's vault already has a `newborn-exam` entry.
+- **Quick data check:** the banner at the top of `tables.html` (or run `NB` checks in the console).
 
-## Next steps (in order, deadline Wed Dec 9)
-1. **App shell** `index.html`: SVG baby with clickable regions → findings panel → condition panel that highlights all linked regions. Reuse the tables page as the "All tables" tab.
-2. **Presenter mode:** arrow keys walk regions in exam order (normal → abnormal finding → conditions → mechanism → next step), big font, baby stays visible.
-3. **Ballard and growth tab:** new `data/ballard.js` with 6 neuromuscular + 6 physical items, each score −1 to 5 with description + *why*, and a score → weeks table. Add SGA/AGA/LGA, the primitive reflexes timeline (appears / disappears / what persistence means), and slots for reference images in `images/` (local only).
-4. **Publish:** GitHub Pages from this repo (or a claude.ai artifact) for Wednesday; local copy as offline backup.
-5. **Later:** GitHub Pages, `my-study.js` private layer, CSV download of tables.
+## 6. Environment notes (laptop, Windows)
+- **Git:**
+  - Git for Windows 2.56 was installed Dec 7 (`C:\Program Files\Git\cmd\git.exe`; may not be on PATH in old shells).
+  - Repo-local identity: `arcarroll95` / `arcarroll95@users.noreply.github.com`. Keep the noreply address; never put a personal email in commits.
+  - GitHub credentials are cached via Git Credential Manager. A first push from a non-interactive shell fails ("terminal prompts disabled"); run it in an interactive terminal once.
+- **Python:** wasn't reachable from the Claude shell, so validation lives in the page itself.
+- **Two copies of this project:**
+  - The laptop copy sits inside an Obsidian vault at `0 Medicine/3 Practice/4 Pediatrics & Neonatology/1 Newborn & NICU/Newborn Exam Explorer/` (that folder is the repo).
+  - The desktop will have a clone.
+  - **Always `git pull` before working and push after**, so they don't diverge.
+  - Obsidian Sync skips `.js` and `.html` unless "Sync all other types" is on, which is why files didn't sync to the desktop. Use git, not Obsidian Sync, for this project.
+- **Vault rules** (if working inside the laptop's vault, its `CLAUDE.md` applies): don't touch `.obsidian/`; back up before editing vault notes; never put qbank material on anything public.
 
-## Facts written from memory to double-check (⭐ check)
-Pulse-ox screen cutoffs (AAP 2020); renal ultrasound for an isolated single umbilical artery or preauricular tag; dense cataract surgery timing; ROP screening start; DDH ultrasound timing. Everything else is standard Nelson / AAP / CDC content, but none of it was looked up row by row.
+## 7. Next steps (in order; deadline Wed Dec 9)
+1. **App shell, `index.html`** (loads the same `data/*.js`):
+   - Left: an SVG newborn with one clickable `<path>`/`<g>` per region, its `id` equal to the region id. General and neuro become a "whole baby" button or outline.
+   - Right: a panel. Click a region → its `how` and `normal`, then findings grouped by kind (color-coded like `tables.html`). Click a finding → see, why, next and linked condition chips. Click a condition → its card, with **every linked region highlighted on the baby** (from `condFindings`).
+   - Header tabs: Exam | Ballard & growth | All tables (`tables.html`) | Sources. Search box.
+   - Keep the code in small functions: `drawBaby`, `showRegion`, `showFinding`, `showCondition`, `highlight(regionIds)`. No medical text in code.
+2. **Presenter mode:** a toggle (or `?present`). Arrow keys step through regions in `n` order and, within each region, its abnormal and emergency findings. Each step shows the finding → linked conditions → mechanism → next step. Large font; the baby stays visible with the current region lit.
+3. **Ballard & growth tab:**
+   - New `data/ballard.js`:
+     - 6 neuromuscular items: posture, square window, arm recoil, popliteal angle, scarf sign, heel to ear.
+     - 6 physical items: skin, lanugo, plantar surface, breast, eye/ear, genitals (male and female).
+     - Each item has scores from −1 to 5, each with a description and the *why* (for example: flexor tone matures from the legs up; ear cartilage stiffens with gestation).
+   - A total score → weeks table (score −10 = 20 weeks up to 50 = 44 weeks, 2 weeks per 5 points). Verify against Ballard 1991 before publishing.
+   - An interactive scorer (click a box per item → total → estimated gestational age).
+   - SGA / AGA / LGA explainer (10th and 90th percentiles) with a schematic chart.
+   - Primitive reflex timeline: when each appears and disappears, and what persistence means. Moro, root and palmar grasp fade by about 4–6 months; plantar grasp by 9–12 months; Babinski by 12–24 months; parachute appears around 8–9 months. ⭐ verify.
+   - Image slots that read from `images/` when present: the owner's local Ballard and growth-chart pictures, side by side with the items, with a citation.
+4. **Publish for Wednesday:** enable GitHub Pages (repo Settings → Pages → deploy from `main`, root) so `https://arcarroll95.github.io/NewbornExam/` works; the owner toggles that setting. Make sure `index.html` is the entry page. Keep a local copy as an offline backup for the talk.
+5. **Later:**
+   - the private `my-study.js` layer (Obsidian `obsidian://` links and copyable Anki searches per condition)
+   - CSV download of each table
+   - mobile layout polish
 
-## Open questions
+## 8. Facts written from memory to double-check (⭐ check before the talk)
+None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
+- Pulse-ox screen cutoffs (AAP 2020)
+- Renal ultrasound for an isolated single umbilical artery or preauricular tag (practice varies)
+- Dense congenital cataract surgery timing
+- ROP screening start
+- DDH ultrasound timing
+- The reflex-timeline ages above
+- The Ballard score → weeks table
+
+## 9. Open questions for the owner
 - How long is the talk; any required format?
-- Which readings from other sessions should feed in (see notes below)?
+- Readings from another chat may be relevant. Add a summary below with sources so they can be folded into the tables.
 
-## Notes from other sessions / readings
+## 10. Notes from other sessions / readings
 <!-- Paste or summarize relevant readings here, with the source, so the next session can use them. -->
