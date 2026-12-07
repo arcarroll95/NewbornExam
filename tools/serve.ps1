@@ -7,7 +7,7 @@ $types = @{ ".html"="text/html; charset=utf-8"; ".js"="text/javascript; charset=
 while ($l.IsListening) {
   $c = $l.GetContext()
   $p = [Uri]::UnescapeDataString($c.Request.Url.AbsolutePath.TrimStart('/'))
-  if ($p -eq "") { $p = "tables.html" }
+  if ($p -eq "") { $p = "index.html" }
   $f = Join-Path $Root $p
   if ((Test-Path $f -PathType Leaf) -and ([IO.Path]::GetFullPath($f).StartsWith([IO.Path]::GetFullPath($Root)))) {
     $b = [IO.File]::ReadAllBytes($f)

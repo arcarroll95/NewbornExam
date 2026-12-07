@@ -7,7 +7,7 @@ updated: 2026-12-07
 **For the next Claude session (desktop, laptop or cloud): read this whole file first.** It is the complete record of what was asked, decided and built in the first session (Dec 7, 2026). Repo: https://github.com/arcarroll95/NewbornExam (public).
 
 ## Paste this to start the next session
-> Read `HANDOFF - Newborn Exam Explorer.md` in this repo and continue the Newborn Exam Explorer. Next step is the clickable baby app (step 1 under "Next steps"). Run `git pull` first, and push when done.
+> Read `HANDOFF - Newborn Exam Explorer.md` in this repo and continue the Newborn Exam Explorer. Next step is presenter mode (step 2 under "Next steps"). Run `git pull` first, and push when done.
 
 ---
 
@@ -57,6 +57,7 @@ Medical student. Concise and exam-oriented; learns by mechanism and discriminati
 | `data/conditions-1.js` | Conditions: genetic and syndromes, growth and maternal, infection. |
 | `data/conditions-2.js` | Conditions: blood and bilirubin, birth injury, brain and nerves, metabolic and endocrine. |
 | `data/conditions-3.js` | Conditions: lungs and airway, heart, gut and abdominal wall, kidney, bladder and genitals, eyes and ears, bones, skin and soft tissue. |
+| `index.html` | **The app (built Dec 7, desktop session).** SVG newborn (front view + small back view for back and anus; buttons under it for the whole-baby regions general, skin, neuro). Click a region → how / normal / findings grouped by kind with condition counts, prev/next region. Click a finding → see / why / next / linked condition chips. Click a condition → its card + every linked region pulses on the baby, with the findings listed per region. Hash routing (`#r-`, `#f-`, `#c-`, `#ballard`, `#sources`) so the back button and shared links work. Search box (regions, findings, conditions). ← → arrow keys step through regions in exam order. Ballard tab is a placeholder. Functions: `drawBaby`, `showRegion`, `showFinding`, `showCondition`, `highlight`, `select`, `route`. No medical text in the code. |
 | `tables.html` | Review page. Tabs: Head-to-toe exam (a table per region), Conditions (by category, each with clickable "on the baby" chips), Sources. Filter box. Built-in data checks banner. This becomes the app's "All tables" tab. |
 | `tools/serve.ps1` | Tiny PowerShell static server for previewing in the Claude browser pane. |
 | `README.md` | Public description. |
@@ -79,6 +80,7 @@ Medical student. Concise and exam-oriented; learns by mechanism and discriminati
 
 ## 5. How to open and preview
 - **Owner:** double-click `tables.html` (default browser). No server needed.
+- **Server default page is now `index.html`** (`tools/serve.ps1`). The desktop vault's `.claude/launch.json` also has a `newborn-exam` entry (port 8766).
 - **Claude browser pane:** it opens local files as a `data:` snapshot that skips the data scripts, so it shows empty tables. Serve the folder instead:
   - `powershell -NoProfile -ExecutionPolicy Bypass -File tools/serve.ps1 -Root "<this folder>" -Port 8766`
   - Or add it to `.claude/launch.json` and use `preview_start`. The laptop's vault already has a `newborn-exam` entry.
@@ -92,13 +94,13 @@ Medical student. Concise and exam-oriented; learns by mechanism and discriminati
 - **Python:** wasn't reachable from the Claude shell, so validation lives in the page itself.
 - **Two copies of this project:**
   - The laptop copy sits inside an Obsidian vault at `0 Medicine/3 Practice/4 Pediatrics & Neonatology/1 Newborn & NICU/Newborn Exam Explorer/` (that folder is the repo).
-  - The desktop will have a clone.
+  - The desktop clone sits at the same vault path (the folder was made a git clone on Dec 7).
   - **Always `git pull` before working and push after**, so they don't diverge.
   - Obsidian Sync skips `.js` and `.html` unless "Sync all other types" is on, which is why files didn't sync to the desktop. Use git, not Obsidian Sync, for this project.
 - **Vault rules** (if working inside the laptop's vault, its `CLAUDE.md` applies): don't touch `.obsidian/`; back up before editing vault notes; never put qbank material on anything public.
 
 ## 7. Next steps (in order; deadline Wed Dec 9)
-1. **App shell, `index.html`** (loads the same `data/*.js`):
+1. ✅ **Done Dec 7 (desktop).** App shell, `index.html` (loads the same `data/*.js`). Art is bare-bones; the arm shapes could be nicer later. Original spec:
    - Left: an SVG newborn with one clickable `<path>`/`<g>` per region, its `id` equal to the region id. General and neuro become a "whole baby" button or outline.
    - Right: a panel. Click a region → its `how` and `normal`, then findings grouped by kind (color-coded like `tables.html`). Click a finding → see, why, next and linked condition chips. Click a condition → its card, with **every linked region highlighted on the baby** (from `condFindings`).
    - Header tabs: Exam | Ballard & growth | All tables (`tables.html`) | Sources. Search box.
