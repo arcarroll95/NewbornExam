@@ -9,6 +9,6 @@ An interactive head-to-toe newborn physical exam for learning: each exam region 
 - `tables.html`: reads the tables and draws them; contains no medical content. It also checks that every link resolves.
 
 ## Status
-Content tables done (21 regions, 170 findings, 130 conditions). Clickable newborn (`index.html`) done. Ballard & growth tab done (gestational-age scorer, size for gestational age, primitive reflex timeline). Embryology tab (80/20 developmental milestones linked to conditions and lit up on the baby) done. Liver, spleen and kidneys are separate exam regions. Condition cards list the conditions that share their signs.
+Content tables done (21 regions, 170 findings, 130 conditions). Clickable newborn (`index.html`) done. Ballard & growth tab done (gestational-age scorer, size for gestational age, primitive reflex timeline). Embryology tab (80/20 developmental milestones linked to conditions and lit up on the baby) done. Liver, spleen and kidneys are separate exam regions. Condition cards list the conditions that share their signs. 24 openly licensed pictures (Wikimedia Commons, credited on each image and on the Sources tab).
 
 For education only, not for clinical decisions. Sources are listed in `data/regions.js` and on the Sources tab.
