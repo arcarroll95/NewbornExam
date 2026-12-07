@@ -45,6 +45,7 @@ main{display:grid;grid-template-columns:minmax(240px,min(440px,34%)) minmax(0,1f
 /* panel */
 h2{margin:0 0 4px;font-size:21px;line-height:1.25}
 h3{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.navbar{display:flex;gap:8px;margin:-4px 0 10px}.navbar button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:4px 12px;border-radius:14px;cursor:pointer}.navbar button:hover{border-color:var(--accent)}
 .crumb{font-size:13px;color:var(--muted);margin-bottom:6px}
 .crumb a{color:var(--accent);text-decoration:none}.crumb a:hover{text-decoration:underline}
 .kind{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:6px;border:1px solid currentColor;vertical-align:2px}
@@ -573,7 +574,10 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
 
   // ---------- routing (hash = shareable, back button works) ----------
   function go(hash) { if (location.hash.slice(1) === hash) route(); else location.hash = hash; }
+  var navDepth = -1;                                       // pages visited inside the app, so Back never leaves it
+  function goBack() { if (navDepth > 0) { navDepth -= 2; history.back(); } else go(""); }
   function route() {
+    navDepth++;
     var h = decodeURIComponent(location.hash.slice(1)), tab = "exam";
     if (h.indexOf("r-") === 0) showRegion(h.slice(2));
     else if (h.indexOf("f-") === 0) showFinding(h.slice(2));
@@ -584,6 +588,10 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     else showHome();
     document.querySelectorAll("#tabs a[data-tab]").forEach(function (a) { a.classList.toggle("on", a.dataset.tab === tab); });
     document.body.classList.toggle("wide", tab === "ballard");
+    if (h) {                                                // Back / Home bar on every page except home
+      panel.insertAdjacentHTML("afterbegin", '<div class="navbar"><button type="button" id="backbtn" title="Back (Backspace)">← Back</button><button type="button" id="homebtn">⌂ Exam home</button></div>');
+      document.getElementById("backbtn").onclick = goBack; document.getElementById("homebtn").onclick = function () { go(""); };
+    }
     if (window.innerWidth <= 820 && h) panel.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
   }
 
@@ -593,7 +601,9 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
   var q = document.getElementById("q"), qt;
   q.addEventListener("input", function () { clearTimeout(qt); qt = setTimeout(function () { var v = q.value.trim(); if (v.length > 1) showSearch(v); else route(); }, 150); });
   document.addEventListener("keydown", function (e) {
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.body.classList.contains("wide") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Backspace") { e.preventDefault(); return goBack(); }
+    if (document.body.classList.contains("wide")) return;
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     var i = current ? order.indexOf(R[current]) : -1;
     i = e.key === "ArrowRight" ? Math.min(order.length - 1, i + 1) : Math.max(0, i - 1);
