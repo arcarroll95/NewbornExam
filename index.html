@@ -281,6 +281,12 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
         return '<a class="chip" href="#f-' + x.f.id + '" title="' + esc(x.why) + '">' + esc(x.f.name) + "</a>";
       }).join("");
     }).join("") + "</div>";
+    var shared = {};                                     // other condition id -> names of findings both share (computed, never stored)
+    fl.forEach(function (x) { x.f.links.forEach(function (l) { if (l.c !== id && C[l.c]) (shared[l.c] = shared[l.c] || []).push(x.f.name); }); });
+    var sh = Object.keys(shared).sort(function (a, b) { return shared[b].length - shared[a].length || C[a].name.localeCompare(C[b].name); }).slice(0, 10);
+    if (sh.length) h += '<h3>Shares signs with</h3><p class="meta">Same sign, different condition: hover a chip to see which signs overlap.</p>' + sh.map(function (o) {
+      return '<a class="chip" href="#c-' + o + '" title="' + esc(shared[o].join(" · ")) + '">' + esc(C[o].name) + " (" + shared[o].length + ")</a>";
+    }).join("");
     var em = (NB.embryo || []).filter(function (m) { return (m.conds || []).indexOf(id) >= 0; });
     if (em.length) h += "<h3>Where it starts in development</h3>" + em.map(function (m) { return '<a class="chip" href="#e-' + m.id + '">' + esc(m.name) + " (" + wkLabel(m) + ")</a>"; }).join("");
     if ((c.src || []).length) h += '<h3>Sources</h3><p class="meta">' + c.src.map(function (s) { return esc(S[s] ? S[s].ref : s); }).join("<br>") + "</p>";

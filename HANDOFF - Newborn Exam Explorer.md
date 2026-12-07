@@ -126,6 +126,7 @@ Medical student. Concise and exam-oriented; learns by mechanism and discriminati
 
 ### Added Dec 7 (desktop), owner request
 - **Organs as their own regions:** `liver` (13), `spleen` (14), `kidneys` (15, "Kidneys, bladder & urine", drawn on the back view); later regions renumbered (genitalia 16 … neuro 21). The old `hepatosplenomegaly` finding was split into `hepatomegaly` (liver) and `splenomegaly` (spleen); `abdominal-mass` moved to kidneys; new findings `liver-normal`, `liver-left` (situs → PCD), `spleen-normal`, `kidneys-normal`, `no-void`, `distended-bladder`. Counts now: 21 regions, 165 findings, 130 conditions, 386 links; tables.html checks all pass.
+- **Shared dysmorphic signs (lean 80/20, Dec 7):** single-sign findings `epicanthal-folds`, `slanted-fissures` (up = Down, down = Noonan), `short-fissures`, `hypertelorism`, `brushfield`, each linked to every condition that has it; `single-crease` now also links t13 and t18. The bundled findings (`down-eyes`, `fas-facies`, `down-facies`) were kept. Condition cards show a computed **Shares signs with** list (other conditions sharing linked findings, by count, hover = which signs). Counts: 170 findings, 400 links; checks pass. Full atomization of every bundled finding is deferred; freely licensed images and quiz mode deferred.
 - **Embryology tab** (see files table).
 
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
