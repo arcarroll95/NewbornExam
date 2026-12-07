@@ -46,3 +46,9 @@ NB.add("teratogens", [
 {"id":"warfarin","name":"Warfarin","effect":"Nasal hypoplasia and stippled bone ends (first trimester); fetal bleeding later.","conds":[]},
 {"id":"infection","name":"Congenital infections (TORCH)","effect":"Rubella in the first trimester: cataract, deafness, PDA. CMV: microcephaly, periventricular calcifications, hearing loss. Toxoplasma: hydrocephalus, diffuse calcifications, chorioretinitis.","conds":["rubella","cmv","toxo"]}
 ]);
+
+// Embryology references (week ranges follow these texts; sources differ by a week or two)
+NB.add("sources", [
+{"id":"langman","ref":"Sadler TW. Langman's Medical Embryology. Wolters Kluwer (current edition)."},
+{"id":"moore","ref":"Moore KL, Persaud TVN, Torchia MG. The Developing Human: Clinically Oriented Embryology. Elsevier (current edition)."}
+]);

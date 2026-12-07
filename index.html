@@ -14,14 +14,14 @@
 :root[data-theme="dark"]{--bg:#17181a;--panel:#1f2023;--ink:#ececee;--muted:#9a9aa2;--line:#33343a;--accent:#8ab4e8;--normal:#6cc58f;--variant:#8fb0e0;--abnormal:#e8a948;--emergency:#f08a80;--chip:#2a2e36;
 --skin:#5a4a42;--skin2:#6a564b;--outline:#a8877a;--sel:#35506e;--hl:#7a3b33;--hlline:#f08a80;}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+html,html,body{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 header h1{font-size:18px;margin:0 8px 0 0;white-space:nowrap}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tabs a{font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 11px;border-radius:8px;text-decoration:none}
 .tabs a.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 input[type=search]{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
-main{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:20px;max-width:1400px;margin:0 auto;padding:16px}
+main{display:grid;grid-template-columns:minmax(240px,min(440px,34%)) minmax(0,1fr);gap:20px;max-width:1400px;margin:0 auto;padding:16px}
 #babycol{position:sticky;top:70px;align-self:start}
 #baby{width:100%;height:auto;display:block;max-height:calc(100vh - 170px)}
 #panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;min-height:60vh}
@@ -71,7 +71,7 @@ a.chip:hover{text-decoration:underline}
 .legend{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .hide{display:none!important}
 /* embryology tab */
-.periods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0 14px}
 .period{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}.period b{display:block;font-size:14px}.period .wkb{color:var(--muted);font-size:12px}
 .sysf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .sysf button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:3px 10px;border-radius:12px;cursor:pointer}
@@ -81,6 +81,21 @@ a.chip:hover{text-decoration:underline}
 .ms h4{margin:2px 0 6px;font-size:16px}.ms .wkb{font-size:12px;color:var(--muted)}.ms .sys{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-left:6px}
 .ms .lab{display:block;margin-top:6px}.ms p{margin:2px 0;font-size:14px}
 @media (max-width:820px){.periods{grid-template-columns:1fr}}
+.tl{position:relative;margin:12px 0 6px;font-size:11px}
+.tlrow{display:grid;grid-template-columns:118px 1fr;align-items:center;min-height:20px}
+.tllab{color:var(--muted);font-size:11px;padding-right:6px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tltrack{position:relative;height:20px}
+.tlover{position:absolute;left:118px;right:0;top:-16px;bottom:0;pointer-events:none}
+.band{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}.band span{position:absolute;top:0;left:4px;font-size:10px;color:var(--muted);white-space:nowrap}
+.band-pre span{display:none}.band-embryonic{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.nowline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--hlline);transition:left .25s}
+.bar{position:absolute;top:2px;height:16px;border-radius:4px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:10.5px;line-height:14px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;min-width:6px}
+.bar:hover{border-color:var(--accent)}.bar.now{background:var(--hl);border-color:var(--hlline);font-weight:600}.bar.focus{outline:2px solid var(--accent)}
+.tlaxis .tltrack{border-top:1px solid var(--line)}.tick{position:absolute;top:2px;transform:translateX(-50%);color:var(--muted);font-size:10px}
+.tlctl{display:flex;align-items:center;gap:10px;margin:6px 0 4px 118px;flex-wrap:wrap}.tlctl input{flex:1;min-width:160px}
+.tlctl button{font:inherit;font-size:13px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);padding:3px 12px;border-radius:12px;cursor:pointer}
+.tlnow{margin:0 0 14px 118px;min-height:30px}
+@media (max-width:820px){.tlrow{grid-template-columns:70px 1fr}.tlover{left:70px}.tlctl,.tlnow{margin-left:0}}
 /* ballard & growth tab */
 body.wide main{grid-template-columns:1fr;max-width:1200px}body.wide #babycol{display:none}
 .bsec{margin:0 0 30px}
@@ -306,12 +321,69 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     var g = m.wk === m.wkEnd ? "GA " + (m.wk + 2) : "GA " + (m.wk + 2) + "-" + (m.wkEnd + 2);
     return m.id === "transition" ? "birth" : f + " · " + g;
   }
+  // ---------- Embryology timeline (draws NB.embryo; no facts here) ----------
+  // Week w is drawn as the span [w, w+1). Weeks 1-10 get 62% of the width so the crowded embryonic period is readable.
+  function tlX(w) { return w <= 10 ? (w - 1) * 62 / 9 : 62 + (w - 10) * 38 / 29; }
+  function periodAt(w) { var p = null; (NB.embryoPeriods || []).forEach(function (x) { if (w >= x.wk && w <= x.wkEnd) p = x; }); return p; }
+  function timelineHtml(rows, systems) {
+    var lanes = [];                                          // pack each system's bars into sub-rows so overlaps don't collide
+    systems.forEach(function (s) {
+      var subs = [];
+      rows.filter(function (m) { return m.system === s; }).forEach(function (m) {
+        var sub = subs.filter(function (r) { return r.end < m.wk; })[0];
+        if (!sub) { sub = { end: 0, items: [] }; subs.push(sub); }
+        sub.items.push(m); sub.end = m.wkEnd;
+      });
+      subs.forEach(function (r, i) { lanes.push({ label: i ? "" : s, items: r.items }); });
+    });
+    var h = '<div class="tl" id="tl"><div class="tlover">' +
+      (NB.embryoPeriods || []).map(function (p) { return '<div class="band band-' + p.id + '" style="left:' + tlX(p.wk) + "%;width:" + (tlX(p.wkEnd + 1) - tlX(p.wk)) + '%" title="' + esc(p.name) + '"><span>' + esc(p.name.split(" ")[0]) + "</span></div>"; }).join("") +
+      '<div class="nowline" id="nowline"></div></div>';
+    lanes.forEach(function (l) {
+      h += '<div class="tlrow"><span class="tllab">' + esc(l.label) + '</span><div class="tltrack">' + l.items.map(function (m) {
+        return '<a class="bar" data-e="' + m.id + '" href="#e-' + m.id + '" style="left:' + tlX(m.wk) + "%;width:" + (tlX(m.wkEnd + 1) - tlX(m.wk)) + '%" title="' + esc(m.name + " (" + wkLabel(m) + ")") + '">' + esc(m.name) + "</a>";
+      }).join("") + "</div></div>";
+    });
+    h += '<div class="tlrow tlaxis"><span class="tllab">week</span><div class="tltrack">' + [1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30, 38].map(function (w) {
+      return '<span class="tick" style="left:' + tlX(w + 0.5) + '%">' + w + "</span>";
+    }).join("") + "</div></div></div>" +
+      '<div class="tlctl"><button type="button" id="tlplay">▶ Play</button><input type="range" id="tlwk" min="1" max="38" step="1" value="' + (E.wk || 3) + '" aria-label="Week after fertilization"><span id="tlread"></span></div>' +
+      '<div id="tlnow" class="tlnow"></div>';
+    return h;
+  }
+  function tlSet(w, lightBaby) {                             // move the week marker; light the baby for what is forming
+    E.wk = w;
+    var rows = NB.embryo || [], on = rows.filter(function (m) { return m.wk <= w && w <= m.wkEnd; });
+    var line = document.getElementById("nowline"); if (!line) return;
+    line.style.left = tlX(w + 0.5) + "%";
+    document.querySelectorAll("#tl .bar").forEach(function (b) { b.classList.toggle("now", on.some(function (m) { return m.id === b.dataset.e; })); });
+    var p = periodAt(w), sl = document.getElementById("tlwk"); if (sl && +sl.value !== w) sl.value = w;
+    document.getElementById("tlread").innerHTML = (w === 38 ? "<b>Birth</b>" : "<b>Week " + w + "</b> after fertilization · GA " + (w + 2)) + (p ? ' · <span class="meta">' + esc(p.name) + "</span>" : "");
+    document.getElementById("tlnow").innerHTML = on.length ? '<span class="lab">Happening now</span> ' + on.map(function (m) { return '<a class="chip" href="#e-' + m.id + '">' + esc(m.name) + "</a>"; }).join("") : '<span class="meta">Nothing on this list starts or ends here.</span>';
+    if (lightBaby) { var regs = []; on.forEach(function (m) { (m.regions || []).forEach(function (r) { if (regs.indexOf(r) < 0) regs.push(r); }); }); highlight(regs); }
+  }
+  function wireTimeline() {
+    var sl = document.getElementById("tlwk"), play = document.getElementById("tlplay");
+    sl.oninput = function () { stopPlay(); tlSet(+sl.value, true); };
+    play.onclick = function () {
+      if (E.timer) return stopPlay();
+      var w = E.wk >= 38 ? 1 : E.wk || 1; play.textContent = "❚❚ Pause"; tlSet(w, true);
+      E.timer = setInterval(function () {
+        if (!document.getElementById("tl")) return stopPlay();
+        w = w < 10 ? w + 1 : Math.min(38, w + 2); tlSet(w, true); if (w >= 38) stopPlay();
+      }, 900);
+    };
+  }
+  function stopPlay() { if (E.timer) clearInterval(E.timer); E.timer = null; var b = document.getElementById("tlplay"); if (b) b.textContent = "▶ Play"; }
+
   function showEmbryo(focus) {
+    stopPlay();
     var rows = (NB.embryo || []).slice().sort(function (a, b) { return a.wk - b.wk || a.wkEnd - b.wkEnd; });
     var systems = []; rows.forEach(function (m) { if (systems.indexOf(m.system) < 0) systems.push(m.system); });
     var f = focus ? rows.filter(function (m) { return m.id === focus; })[0] : null;
     select(null); highlight(f ? f.regions : []);
-    var h = "<h2>Embryology: the 80/20</h2><p class=\"meta\">The milestones behind newborn findings. Weeks are after fertilization (embryology books); GA = gestational age from the last period (+2). Click a milestone to light up where it shows on the baby.</p>" +
+    var h = "<h2>Embryology: the 80/20</h2><p class=\"meta\">The milestones behind newborn findings. Weeks are after fertilization (embryology books); GA = gestational age from the last period (+2). Drag the week slider or press Play to watch the baby light up where each process ends up; click a bar or card for details.</p>" +
+      timelineHtml(rows, systems) +
       '<div class="periods">' + (NB.embryoPeriods || []).map(function (p) { return '<div class="period"><b>' + esc(p.name) + '</b><span class="wkb">' + wkLabel(p) + "</span><br>" + esc(p.what) + "<br><span class=\"meta\">" + esc(p.teratogen) + "</span></div>"; }).join("") + "</div>" +
       '<div class="sysf" id="sysf"><button type="button" data-sys=""' + (E.sys ? "" : ' class="on"') + ">All</button>" + systems.map(function (s) { return '<button type="button" data-sys="' + esc(s) + '"' + (E.sys === s ? ' class="on"' : "") + ">" + esc(s) + "</button>"; }).join("") + "</div>";
     rows.filter(function (m) { return !E.sys || m.system === E.sys || m.id === focus; }).forEach(function (m) {
@@ -322,10 +394,13 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     });
     h += '<h3>High-yield teratogens</h3><div class="bwrap"><table class="simple" style="min-width:560px"><thead><tr><th>Exposure</th><th>What it does</th><th>Conditions</th></tr></thead><tbody>' +
       (NB.teratogens || []).map(function (t) { return "<tr><td><b>" + esc(t.name) + "</b></td><td>" + esc(t.effect) + "</td><td>" + (t.conds || []).filter(function (c) { return C[c]; }).map(condChip).join("") + "</td></tr>"; }).join("") +
-      '</tbody></table></div><p class="meta">⭐ Week numbers written from standard embryology texts from memory; check before presenting.</p>';
+      '</tbody></table></div><p class="meta">⭐ Week ranges follow standard embryology texts (spot-checked, not looked up row by row); sources differ by a week or two.</p>' +
+      '<h3>Sources</h3><p class="meta">' + ["langman", "moore"].filter(function (s) { return S[s]; }).map(function (s) { return esc(S[s].ref); }).join("<br>") + "</p>";
     panel.innerHTML = h;
     panel.querySelectorAll("#sysf button").forEach(function (b) { b.onclick = function () { E.sys = b.dataset.sys; showEmbryo(""); }; });
     panel.querySelectorAll(".ms").forEach(function (d) { d.onclick = function (e) { if (e.target.closest("a")) return; go("e-" + d.dataset.e); }; });
+    wireTimeline(); tlSet(f ? f.wk : (E.wk || 3), !f);
+    if (f) panel.querySelectorAll('#tl .bar[data-e="' + f.id + '"]').forEach(function (b) { b.classList.add("focus"); });
     if (f) { var el = document.getElementById("ms-" + focus); if (el) setTimeout(function () { el.scrollIntoView({ block: "center" }); }, 0); }
   }
 
