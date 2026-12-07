@@ -85,7 +85,7 @@ a.chip:hover{text-decoration:underline}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0}
 .pic{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .pic img{display:block;width:100%;max-height:260px;object-fit:contain;background:#fff}
-.pic.small img{max-height:150px}.pics:has(.small){grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.pic.diagram:not(.small){grid-column:1/-1}.pic.diagram:not(.small) img{max-height:none}.pic.small img{max-height:150px}.pics:has(.small){grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .pic figcaption{font-size:12.5px;padding:6px 8px}.pic .credit{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .tl{position:relative;margin:12px 0 6px;font-size:11px}
 .tlrow{display:grid;grid-template-columns:118px 1fr;align-items:center;min-height:20px}
@@ -287,7 +287,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     var credit = m.local ? esc(m.author || "") + (m.license ? " · " + esc(m.license) : "") + " · local copy, not public"
       : esc(m.author) + " · " + (m.licenseUrl ? '<a href="' + esc(m.licenseUrl) + '" target="_blank" rel="noopener">' + esc(m.license) + "</a>" : esc(m.license)) +
         ' · <a href="' + esc(m.page) + '" target="_blank" rel="noopener">' + esc(m.via || "source") + "</a>";
-    return '<figure class="pic' + (small ? " small" : "") + '"><a href="' + esc(m.local ? m.src : m.page) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(m.src) + '" alt="' + esc(m.caption) + '" onerror="this.parentNode.parentNode.remove()"></a>' +
+    return '<figure class="pic' + (small ? " small" : "") + (/\.svg$/.test(m.src) ? " diagram" : "") + '"><a href="' + esc(m.local ? m.src : m.page) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(m.src) + '" alt="' + esc(m.caption) + '" onerror="this.parentNode.parentNode.remove()"></a>' +
       "<figcaption>" + esc(m.caption) + '<span class="credit">' + credit + "</span></figcaption></figure>";
   }
   function picsHtml(list, small) { return list.length ? '<div class="pics">' + list.map(function (m) { return figHtml(m, small); }).join("") + "</div>" : ""; }
