@@ -1,0 +1,7 @@
+# Local-only: copyrighted reference images (Ballard figure, growth charts) and the private study layer
+images/
+my-study.js
+# Obsidian / OS clutter
+.obsidian/
+.DS_Store
+Thumbs.db

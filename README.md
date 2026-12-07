@@ -1,0 +1,14 @@
+# Newborn Exam Explorer
+
+An interactive head-to-toe newborn physical exam for learning: each exam region lists normal findings, benign variants and abnormal findings, what each finding means (mechanism), the next step, and the conditions it points to. Each condition shows who gets it, the pathophysiology, the best next test, management, its look-alike, and every place on the baby where it shows up.
+
+**Open it:** download or clone the repo and double-click `tables.html` (no install, no server).
+
+## How it's built
+- `data/*.js`: all content, one row per fact (regions, findings, conditions, sources). Finding → condition links live in one place, each finding's `links` list.
+- `tables.html`: reads the tables and draws them; contains no medical content. It also checks that every link resolves.
+
+## Status
+Content tables done (18 regions, 158 findings, 130 conditions). In progress: clickable newborn diagram, presenter mode, Ballard / gestational-age tab.
+
+For education only, not for clinical decisions. Sources are listed in `data/regions.js` and on the Sources tab.

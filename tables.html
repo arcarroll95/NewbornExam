@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newborn Exam Tables</title>
+<style>
+:root{--bg:#fbfaf8;--panel:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e3e1dc;--accent:#2f5d8a;
+--normal:#2e7d4f;--variant:#4a6fa5;--abnormal:#b26a00;--emergency:#b3261e;--chip:#eef2f7;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--panel:#1f2023;--ink:#ececee;--muted:#9a9aa2;--line:#33343a;--accent:#8ab4e8;--normal:#6cc58f;--variant:#8fb0e0;--abnormal:#e8a948;--emergency:#f08a80;--chip:#2a2e36;}}
+:root[data-theme="dark"]{--bg:#17181a;--panel:#1f2023;--ink:#ececee;--muted:#9a9aa2;--line:#33343a;--accent:#8ab4e8;--normal:#6cc58f;--variant:#8fb0e0;--abnormal:#e8a948;--emergency:#f08a80;--chip:#2a2e36;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:18px;margin:0 12px 0 0}
+input[type=search]{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.tabs button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+main{max-width:1400px;margin:0 auto;padding:12px 16px 60px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+nav.toc a{font-size:13px;padding:3px 9px;border-radius:12px;background:var(--chip);color:var(--ink);text-decoration:none}
+section.region,section.cat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+h2{margin:0 0 6px;font-size:19px}
+.meta{color:var(--muted);font-size:14px;margin:2px 0}
+.meta b{color:var(--ink)}
+.tablewrap{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{border-top:1px solid var(--line);padding:7px 8px;vertical-align:top;text-align:left;font-size:14px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-top:none}
+td.name{font-weight:600;min-width:160px}
+.kind{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:6px;border:1px solid currentColor;margin-top:4px}
+.k-normal{color:var(--normal)}.k-variant{color:var(--variant)}.k-abnormal{color:var(--abnormal)}.k-emergency{color:var(--emergency)}
+a.chip{display:inline-block;margin:0 4px 4px 0;padding:2px 8px;border-radius:10px;background:var(--chip);color:var(--accent);text-decoration:none;font-size:13px}
+a.chip:hover{text-decoration:underline}
+.why{color:var(--muted);font-size:12.5px;display:block}
+.cond{border-top:1px solid var(--line);padding:12px 0}
+.cond:first-of-type{border-top:none}
+.cond h3{margin:0 0 4px;font-size:16px}
+.grid{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px}
+.grid .lab{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.across{margin-top:6px}
+.checks{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:14px;font-size:13.5px;background:var(--panel)}
+.checks.bad{border-color:var(--emergency)}
+.hide{display:none!important}
+:target{scroll-margin-top:70px}
+.cond:target,tr:target{background:var(--chip)}
+.legend{font-size:13px;color:var(--muted)}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Newborn Exam Tables</h1>
+  <div class="tabs"><button data-view="exam" class="on">Head-to-toe exam</button> <button data-view="conds">Conditions</button> <button data-view="srcs">Sources</button></div>
+  <input type="search" id="q" placeholder="Filter (e.g. jaundice, CHARGE, femoral)">
+</header>
+<main>
+  <div id="checks" class="checks"></div>
+  <div id="exam"></div>
+  <div id="conds" class="hide"></div>
+  <div id="srcs" class="hide"></div>
+</main>
+
+<script src="data/_core.js"></script>
+<script src="data/regions.js"></script>
+<script src="data/findings-1-head.js"></script>
+<script src="data/findings-2-body.js"></script>
+<script src="data/conditions-1.js"></script>
+<script src="data/conditions-2.js"></script>
+<script src="data/conditions-3.js"></script>
+<script>
+// FRAME: reads the NB tables and draws them. No medical content in this script.
+(function () {
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); };
+  var byId = function (rows) { var m = {}; rows.forEach(function (r) { m[r.id] = r; }); return m; };
+  var R = byId(NB.regions), C = byId(NB.conditions), S = byId(NB.sources);
+  var regions = NB.regions.slice().sort(function (a, b) { return a.n - b.n; });
+
+  // condition id -> list of {finding, why}  (built from the one links table)
+  var condFindings = {};
+  NB.findings.forEach(function (f) { f.links.forEach(function (l) { (condFindings[l.c] = condFindings[l.c] || []).push({ f: f, why: l.why }); }); });
+
+  // ---- data checks ----
+  var errs = [];
+  ["regions","findings","conditions","sources"].forEach(function (t) { var seen = {}; NB[t].forEach(function (r) { if (seen[r.id]) errs.push("duplicate " + t + " id " + r.id); seen[r.id] = 1; }); });
+  NB.findings.forEach(function (f) {
+    if (!R[f.region]) errs.push("finding " + f.id + ": unknown region " + f.region);
+    if ((f.kind === "abnormal" || f.kind === "emergency") && !f.links.length) errs.push("finding " + f.id + ": abnormal but no conditions linked");
+    f.links.forEach(function (l) { if (!C[l.c]) errs.push("finding " + f.id + ": unknown condition " + l.c); });
+  });
+  NB.conditions.forEach(function (c) {
+    (c.src || []).forEach(function (s) { if (!S[s]) errs.push("condition " + c.id + ": unknown source " + s); });
+    if (!condFindings[c.id]) errs.push("condition " + c.id + ": no finding links to it");
+  });
+  var nLinks = NB.findings.reduce(function (n, f) { return n + f.links.length; }, 0);
+  var ck = document.getElementById("checks");
+  ck.innerHTML = "<b>" + regions.length + "</b> exam regions · <b>" + NB.findings.length + "</b> findings · <b>" + NB.conditions.length + "</b> conditions · <b>" + nLinks + "</b> finding-condition links · data checks: " +
+    (errs.length ? "<b>" + errs.length + " problem(s)</b><br>" + errs.map(esc).join("<br>") : "<b>all links resolve</b>");
+  if (errs.length) ck.className = "checks bad";
+
+  // ---- exam view ----
+  var h = '<p class="legend">Kinds: <span class="kind k-normal">normal</span> <span class="kind k-variant">variant</span> benign, reassure · <span class="kind k-abnormal">abnormal</span> work up · <span class="kind k-emergency">emergency</span> act now. Click a condition to see everywhere it shows up on the baby.</p><nav class="toc">';
+  regions.forEach(function (r) { h += '<a href="#r-' + r.id + '">' + r.n + ". " + esc(r.name) + "</a>"; });
+  h += "</nav>";
+  regions.forEach(function (r) {
+    var fs = NB.findings.filter(function (f) { return f.region === r.id; });
+    h += '<section class="region" id="r-' + r.id + '"><h2>' + r.n + ". " + esc(r.name) + "</h2>" +
+      '<p class="meta"><b>How:</b> ' + esc(r.how) + '</p><p class="meta"><b>Normal:</b> ' + esc(r.normal) + "</p>" +
+      '<div class="tablewrap"><table><thead><tr><th>Finding</th><th>What you see</th><th>Why (mechanism)</th><th>Next step</th><th>Points to</th></tr></thead><tbody>';
+    fs.forEach(function (f) {
+      h += '<tr id="f-' + f.id + '" data-text="' + esc((f.name + " " + f.see + " " + f.why + " " + f.next + " " + f.links.map(function (l) { return C[l.c] ? C[l.c].name : ""; }).join(" ")).toLowerCase()) + '">' +
+        '<td class="name">' + esc(f.name) + '<br><span class="kind k-' + f.kind + '">' + f.kind + "</span></td><td>" + esc(f.see) + "</td><td>" + esc(f.why) + "</td><td>" + esc(f.next) + "</td><td>" +
+        f.links.map(function (l) { return '<a class="chip" href="#c-' + l.c + '">' + esc(C[l.c] ? C[l.c].name : l.c) + '</a><span class="why">' + esc(l.why) + "</span>"; }).join("") + "</td></tr>";
+    });
+    h += "</tbody></table></div></section>";
+  });
+  document.getElementById("exam").innerHTML = h;
+
+  // ---- conditions view (grouped by category) ----
+  var cats = []; NB.conditions.forEach(function (c) { if (cats.indexOf(c.cat) < 0) cats.push(c.cat); });
+  var hc = '<nav class="toc">' + cats.map(function (k, i) { return '<a href="#cat-' + i + '">' + esc(k) + "</a>"; }).join("") + "</nav>";
+  cats.forEach(function (k, i) {
+    hc += '<section class="cat" id="cat-' + i + '"><h2>' + esc(k) + "</h2>";
+    NB.conditions.filter(function (c) { return c.cat === k; }).forEach(function (c) {
+      var fl = (condFindings[c.id] || []).slice().sort(function (a, b) { return R[a.f.region].n - R[b.f.region].n; });
+      hc += '<div class="cond" id="c-' + c.id + '" data-text="' + esc((c.name + " " + c.who + " " + c.patho + " " + c.dx + " " + c.tx + " " + c.mimic).toLowerCase()) + '"><h3>' + esc(c.name) + "</h3>" +
+        '<div class="grid"><div class="lab">Who</div><div>' + esc(c.who) + '</div><div class="lab">Mechanism</div><div>' + esc(c.patho) +
+        '</div><div class="lab">Best next test</div><div>' + esc(c.dx) + '</div><div class="lab">Management</div><div>' + esc(c.tx) +
+        '</div><div class="lab">Look-alike</div><div>' + esc(c.mimic) + "</div>" +
+        (c.star ? '<div class="lab">⭐ Check</div><div>' + esc(c.star) + "</div>" : "") +
+        '<div class="lab">On the baby</div><div class="across">' +
+        fl.map(function (x) { return '<a class="chip" href="#f-' + x.f.id + '">' + esc(R[x.f.region].name.split(",")[0]) + ": " + esc(x.f.name) + "</a>"; }).join("") +
+        '</div><div class="lab">Sources</div><div class="meta">' + (c.src || []).map(function (s) { return '<a href="#s-' + s + '">' + esc(s) + "</a>"; }).join(", ") + "</div></div></div>";
+    });
+    hc += "</section>";
+  });
+  document.getElementById("conds").innerHTML = hc;
+
+  // ---- sources ----
+  document.getElementById("srcs").innerHTML = '<section class="cat"><h2>Sources</h2>' + NB.sources.map(function (s) { return '<p id="s-' + s.id + '"><b>' + esc(s.id) + "</b>: " + esc(s.ref) + "</p>"; }).join("") + "</section>";
+
+  // ---- tabs, links, filter ----
+  var views = ["exam", "conds", "srcs"];
+  function show(v) { views.forEach(function (x) { document.getElementById(x).classList.toggle("hide", x !== v); }); document.querySelectorAll(".tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.view === v); }); }
+  document.querySelectorAll(".tabs button").forEach(function (b) { b.onclick = function () { show(b.dataset.view); window.scrollTo(0, 0); }; });
+  function follow() { var id = location.hash.slice(1); if (!id) return; var v = id.indexOf("c-") === 0 || id.indexOf("cat-") === 0 ? "conds" : id.indexOf("s-") === 0 ? "srcs" : "exam"; show(v); var el = document.getElementById(id); if (el) el.scrollIntoView(); }
+  window.addEventListener("hashchange", follow); follow();
+  document.getElementById("q").addEventListener("input", function () {
+    var q = this.value.trim().toLowerCase();
+    document.querySelectorAll("[data-text]").forEach(function (el) { el.classList.toggle("hide", q && el.dataset.text.indexOf(q) < 0); });
+    document.querySelectorAll("section.region, section.cat").forEach(function (s) { var rows = s.querySelectorAll("[data-text]"); if (!rows.length) return; var any = [].some.call(rows, function (r) { return !r.classList.contains("hide"); }); s.classList.toggle("hide", !any); });
+  });
+})();
+</script>
+</body>
+</html>
