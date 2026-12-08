@@ -148,6 +148,13 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
 .grade{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;position:sticky;bottom:0;background:var(--panel);padding:10px 0;border-top:1px solid var(--line)}
 .grade button{font:inherit;font-size:14.5px;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer;border:1.5px solid currentColor;background:var(--panel)}
 .g-got{color:var(--normal)}.g-part{color:var(--abnormal)}.g-miss{color:var(--emergency)}
+.akey{font-size:20px;font-weight:700;margin:10px 0 6px}.akey .lab{display:block;font-size:12px;font-weight:600}
+.awhy{font-size:15.5px;line-height:1.5;margin-bottom:8px}
+details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:6px 12px}details.more summary{cursor:pointer;font-weight:600;font-size:14px}
+.fb{margin-top:14px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px}.fb .lab{display:block;margin-bottom:6px}
+.fbt{font:inherit;font-size:13px;padding:4px 10px;margin:0 6px 6px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer}
+.fbt.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#fbnote{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
 .score{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.score div{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:96px}.score b{display:block;font-size:24px}
 @media (max-width:820px){main{grid-template-columns:1fr}#babycol{position:static}#baby{max-height:52vh}.grid{grid-template-columns:1fr}.lab{padding-top:6px}}
 </style>
@@ -225,6 +232,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
 <script src="data/embryology.js"></script>
 <script src="data/media.js"></script>
 <script src="data/nursery.js"></script>
+<script src="data/practice.js"></script>
 <script>
 // FRAME: reads the NB tables and draws them. No medical content in this script.
 (function () {
@@ -576,52 +584,67 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     refresh();
   }
 
-  // ---------- Practice tab: nursery rounds (self-graded; every card is built from the tables) ----------
-  // Card keys: "f:<finding id>" (hy findings), "c:<condition id>" (hy conditions seen in 3+ regions), "b:<nursery id>".
-  var P = { opts: { finds: true, syn: true, basics: true, shuffle: false, region: "" }, deck: null, i: 0, revealed: false, answer: "", got: {} };
-  var STORE = "nbx-practice-v1";                           // this browser only: { key: {g, t} }
-  function loadHist() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  function saveHist(h) { try { localStorage.setItem(STORE, JSON.stringify(h)); } catch (e) {} }
+  // ---------- Practice tab: nursery rounds (self-graded; the cards live in data/practice.js) ----------
+  // Each card asks one thing, has a short answer, and points (ref) at the table row it is taught from.
+  var P = { opts: { exam: true, basics: true, shuffle: false, region: "" }, deck: null, i: 0, revealed: false, answer: "", got: {} };
+  var STORE = "nbx-practice-v2", FB = "nbx-feedback-v1";  // this browser only: grades { id: {g, t} }, feedback { id: {tags, note, t} }
+  var FBTAGS = [["good", "Good card"], ["vague", "Question vague"], ["answer", "Answer unclear or too long"], ["easy", "Too easy"], ["low", "Not high-yield"], ["wrong", "Wrong? Check it"]];
+  function loadJ(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } }
+  function saveJ(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
   function condRegions(id) {
     var regs = []; (condFindings[id] || []).forEach(function (x) { if (regs.indexOf(x.f.region) < 0) regs.push(x.f.region); });
     return regs.sort(function (a, b) { return R[a].n - R[b].n; });
   }
-  function synIds() { return NB.conditions.filter(function (c) { return c.hy && condRegions(c.id).length >= 4; }).map(function (c) { return c.id; }); }
   function basic(id) { return (NB.nursery || []).filter(function (b) { return b.id === id; })[0]; }
-  function allKeys(o) {                                    // exam order: findings by region, then syndromes, then nursery basics
+  function refRow(ref) { var t = ref.charAt(0), id = ref.slice(2); return t === "f" ? F[id] : t === "c" ? C[id] : t === "b" ? basic(id) : null; }
+  function cardRegion(c) { var id = c.ref.slice(2); return c.ref.charAt(0) === "f" && F[id] ? F[id].region : (c.region || "basics"); }
+  var PCARDS = (NB.practice || []).filter(function (c) {
+    var ok = !!refRow(c.ref) && (cardRegion(c) === "basics" || !!R[cardRegion(c)]);
+    if (!ok) console.warn("Practice card with a bad ref or region:", c.id); return ok;
+  });
+  var PC = {}; PCARDS.forEach(function (c) { PC[c.id] = c; });
+  function allKeys(o) {                                    // exam order: cards by region, then nursery basics
     var d = [];
-    if (o.finds) order.forEach(function (r) { if (o.region && o.region !== r.id) return; NB.findings.forEach(function (f) { if (f.hy && f.region === r.id) d.push("f:" + f.id); }); });
-    if (o.syn && !o.region) synIds().forEach(function (id) { d.push("c:" + id); });
-    if (o.basics && !o.region) (NB.nursery || []).forEach(function (b) { d.push("b:" + b.id); });
+    if (o.exam) order.forEach(function (r) { if (o.region && o.region !== r.id) return; PCARDS.forEach(function (c) { if (cardRegion(c) === r.id) d.push(c.id); }); });
+    if (o.basics && !o.region) PCARDS.forEach(function (c) { if (cardRegion(c) === "basics") d.push(c.id); });
     return d;
   }
   function shuffle(d) { for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = d[i]; d[i] = d[j]; d[j] = t; } return d; }
   function cardInfo(k) {
-    var t = k.charAt(0), id = k.slice(2);
-    if (t === "f" && F[id]) return { t: t, id: id, label: R[F[id].region].name, region: F[id].region };
-    if (t === "c" && C[id]) return { t: t, id: id, label: "Put it together" };
-    if (t === "b" && basic(id)) return { t: t, id: id, label: "Nursery basics · " + basic(id).topic };
-    return null;
+    var c = PC[k]; if (!c) return null;
+    var rg = cardRegion(c);
+    return { c: c, region: rg === "basics" ? null : rg, label: rg === "basics" ? "Nursery basics · " + basic(c.ref.slice(2)).topic : R[rg].name };
   }
   function startRound(keys) { P.deck = keys; P.i = 0; P.got = {}; P.revealed = false; P.answer = ""; showCard(); }
+  function saveForClaude() {
+    var hist = loadJ(STORE), fb = loadJ(FB);
+    var out = { format: "nbx-practice-feedback/1", saved: new Date().toISOString(), cards: PCARDS.filter(function (c) { return hist[c.id] || fb[c.id]; }).map(function (c) {
+      return { id: c.id, ref: c.ref, q: c.q, a: c.a, grade: hist[c.id] ? hist[c.id].g : null, tags: fb[c.id] ? fb[c.id].tags : [], note: fb[c.id] ? fb[c.id].note : "" };
+    }) };
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+    a.download = "newborn-practice-feedback-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
 
   function showPracticeHome() {
     document.body.classList.remove("practicing"); select(null); highlight([]);
-    var o = P.opts, hist = loadHist(), keys = Object.keys(hist).filter(cardInfo);
-    var all = allKeys({ finds: true, syn: true, basics: true }), misses = all.filter(function (k) { return hist[k] && hist[k].g !== "got"; });
+    var o = P.opts, hist = loadJ(STORE), fb = loadJ(FB);
+    var graded = Object.keys(hist).filter(cardInfo).length, commented = Object.keys(fb).filter(cardInfo).length;
+    var misses = allKeys({ exam: true, basics: true }).filter(function (k) { return hist[k] && hist[k].g !== "got"; });
     var chk = function (k, label) { return '<label><input type="checkbox" data-o="' + k + '"' + (o[k] ? " checked" : "") + "> " + esc(label) + "</label>"; };
-    var h = "<h2>Practice: nursery rounds</h2><p>Walk the newborn exam head to toe. Each card shows what you see; type what it is, what it could point to and your next step, then reveal the answer and grade yourself. You decide whether you got it, so spelling doesn't matter.</p>" +
-      '<div class="popts">' + chk("finds", "High-yield findings, head to toe (" + NB.findings.filter(function (f) { return f.hy; }).length + ")") +
-      chk("syn", "Put it together: where else on the baby do you look? (" + synIds().length + " conditions)") +
-      chk("basics", "Nursery basics: prophylaxis, screens, feeding, discharge (" + (NB.nursery || []).length + ")") +
+    var h = "<h2>Practice: nursery rounds</h2><p>Walk the newborn exam head to toe. Each card asks one thing. Type your answer, reveal, and grade yourself (spelling doesn't matter). Under each answer you can mark how the card felt and leave a comment; when you're done, press <b>Save for Claude</b> and send me the file.</p>" +
+      '<div class="popts">' + chk("exam", "Exam cards, head to toe (" + allKeys({ exam: true }).length + ")") +
+      chk("basics", "Nursery basics: prophylaxis, screens, feeding, discharge (" + allKeys({ basics: true }).length + ")") +
       chk("shuffle", "Shuffle instead of exam order") +
       '<label>Region <select id="preg"><option value="">All regions</option>' + order.map(function (r) { return '<option value="' + r.id + '"' + (o.region === r.id ? " selected" : "") + ">" + r.n + ". " + esc(r.name) + "</option>"; }).join("") + "</select></label>" +
-      '<span class="meta">Picking one region practices only its findings.</span></div>' +
+      '<span class="meta">Picking one region practices only its cards.</span></div>' +
       '<div class="btools"><button type="button" class="primary" id="pstart">Start round (' + allKeys(o).length + " cards)</button>" +
       (P.deck && P.i < P.deck.length ? '<button type="button" id="presume">Resume round (card ' + (P.i + 1) + " of " + P.deck.length + ")</button>" : "") +
       (misses.length ? '<button type="button" id="pmiss">Review my misses (' + misses.length + ")</button>" : "") +
-      (keys.length ? '<button type="button" id="pclear">Clear my history</button>' : "") + "</div>" +
-      '<p class="meta">Keys: Ctrl+Enter reveals · 1 Got it · 2 Partly · 3 Missed. Grades are saved in this browser only' + (keys.length ? " (" + keys.length + " cards graded so far)" : "") + ".</p>";
+      (graded || commented ? '<button type="button" id="psave">Save for Claude (' + commented + " commented, " + graded + " graded)</button>" : "") +
+      (graded ? '<button type="button" id="pclear">Clear my grades</button>' : "") + "</div>" +
+      '<p class="meta">Keys: Ctrl+Enter reveals · 1 Got it · 2 Partly · 3 Missed. Grades and comments are saved in this browser only.</p>';
     h += "<details><summary>See all nursery basics</summary>" + (NB.nursery || []).map(function (b) {
       return '<div class="card" style="margin:8px 0"><span class="lab">' + esc(b.topic) + "</span><h4>" + esc(b.q) + "</h4>" + esc(b.a) + "</div>";
     }).join("") + "</details>";
@@ -632,45 +655,49 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     var b;
     if ((b = document.getElementById("presume"))) b.onclick = showCard;
     if ((b = document.getElementById("pmiss"))) b.onclick = function () { startRound(P.opts.shuffle ? shuffle(misses.slice()) : misses.slice()); };
-    if ((b = document.getElementById("pclear"))) b.onclick = function () { if (confirm("Clear all your saved practice grades in this browser?")) { saveHist({}); showPracticeHome(); } };
+    if ((b = document.getElementById("psave"))) b.onclick = saveForClaude;
+    if ((b = document.getElementById("pclear"))) b.onclick = function () { if (confirm("Clear your saved grades in this browser? Your comments are kept.")) { saveJ(STORE, {}); showPracticeHome(); } };
   }
 
   function promptHtml(ci) {
-    if (ci.t === "f") { var f = F[ci.id]; return '<h2 class="pq">What could this be?</h2><div class="vignette"><span class="lab">' + esc(R[f.region].name) + " · you see</span>" + esc(f.see) + '</div><p class="meta">Name the finding or process, what it could point to, and your next step.</p>'; }
-    if (ci.t === "c") return '<h2 class="pq">' + esc(C[ci.id].name) + "</h2><p>Where else on the baby do you look? Name the findings, head to toe.</p>";
-    return '<h2 class="pq">' + esc(basic(ci.id).q) + "</h2>";
+    return '<h2 class="pq">' + esc(ci.c.q) + '</h2><p class="meta">Answer type: <b>' + esc(ci.c.hint) + "</b></p>";
+  }
+  function refDetail(ref) {                                // the table row behind the card
+    var t = ref.charAt(0), id = ref.slice(2), x = refRow(ref);
+    if (t === "f") return "<h4>" + esc(x.name) + " " + kindPill(x.kind) + '</h4><div class="grid">' + field("Why", x.why) + field("Next step", x.next) + "</div>" +
+      (x.links.length ? '<ul class="links">' + x.links.map(function (l) { return "<li>" + condChip(l.c) + '<span class="why">' + esc(l.why) + "</span></li>"; }).join("") + "</ul>" : "") +
+      picsHtml(mediaFor([x.id]), true) + '<p class="meta"><a href="#f-' + x.id + '">Open the full finding page</a></p>';
+    if (t === "c") return "<h4>" + esc(x.name) + '</h4><div class="grid">' + field("Mechanism", x.patho) + field("Best next test", x.dx) + field("Treatment", x.tx) + field("Look-alike", x.mimic) + "</div>" +
+      '<p class="meta"><a href="#c-' + x.id + '">Open the full condition page</a></p>';
+    return "<h4>" + esc(x.q) + '</h4><div class="grid">' + field("In short", x.a) + field("Why", x.why) + "</div>" + (x.star ? '<div class="star">⭐ Check: ' + esc(x.star) + "</div>" : "") +
+      '<p class="meta">' + (x.src || []).map(function (s) { return esc(S[s] ? S[s].ref : s); }).join("<br>") + "</p>";
   }
   function answerHtml(ci) {
-    var h = '<div class="ans"><h3>Answer</h3>';
-    if (ci.t === "f") {
-      var f = F[ci.id];
-      h += "<h2>" + esc(f.name) + "</h2>" + kindPill(f.kind) + '<div class="grid">' + field("Why", f.why) + field("Next step", f.next) + "</div>" +
-        (f.links.length ? '<h3>Points to</h3><ul class="links">' + f.links.map(function (l) { return "<li>" + condChip(l.c) + '<span class="why">' + esc(l.why) + "</span></li>"; }).join("") + "</ul>"
-          : "<p><b>No disease behind it: normal or a benign variant. Reassure.</b></p>") +
-        picsHtml(mediaFor([f.id]), true) + '<p class="meta"><a href="#f-' + f.id + '">Open the full finding page</a></p>';
-    } else if (ci.t === "c") {
-      var c = C[ci.id], fl = condFindings[ci.id] || [];
-      h += condRegions(ci.id).map(function (rid) {
-        return '<div class="rgname" style="font-weight:600;margin:8px 0 4px">' + esc(R[rid].name) + "</div>" + fl.filter(function (x) { return x.f.region === rid; }).map(function (x) { return '<a class="chip" href="#f-' + x.f.id + '" title="' + esc(x.why) + '">' + esc(x.f.name) + "</a>"; }).join("");
-      }).join("") + '<div class="grid">' + field("Mechanism", c.patho) + field("Best next test", c.dx) + "</div>" + '<p class="meta"><a href="#c-' + c.id + '">Open the full condition page</a></p>';
-    } else {
-      var b = basic(ci.id);
-      h += '<div class="grid">' + field("In short", b.a) + field("Why", b.why) + "</div>" + (b.star ? '<div class="star">⭐ Check: ' + esc(b.star) + "</div>" : "") +
-        '<p class="meta">' + (b.src || []).map(function (s) { return esc(S[s] ? S[s].ref : s); }).join("<br>") + "</p>";
-    }
-    return h + "</div>";
+    return '<div class="ans"><div class="akey"><span class="lab">Answer</span>' + esc(ci.c.a) + "</div>" + (ci.c.why ? '<div class="awhy">' + esc(ci.c.why) + "</div>" : "") +
+      '<details class="more"><summary>More from the table</summary>' + refDetail(ci.c.ref) + "</details></div>";
+  }
+  function fbHtml(id) {
+    var f = loadJ(FB)[id] || { tags: [], note: "" };
+    return '<div class="fb"><span class="lab">How was this card? (optional, for Claude)</span><div>' + FBTAGS.map(function (t) {
+      return '<button type="button" class="fbt' + (f.tags.indexOf(t[0]) >= 0 ? " on" : "") + '" data-t="' + t[0] + '">' + esc(t[1]) + "</button>";
+    }).join("") + '</div><textarea id="fbnote" rows="2" placeholder="Comment: what felt off, or what you would ask instead...">' + esc(f.note || "") + "</textarea></div>";
+  }
+  function setFb(id, fn) {                                 // edit one card's feedback; drop empty entries
+    var all = loadJ(FB), f = all[id] || { tags: [], note: "" }; fn(f); f.t = Date.now();
+    if (!f.tags.length && !f.note) delete all[id]; else all[id] = f; saveJ(FB, all);
   }
   function showCard() {
     if (!P.deck || !P.deck.length) return showPracticeHome();
     if (P.i >= P.deck.length) return showSummary();
     var k = P.deck[P.i], ci = cardInfo(k); if (!ci) { P.i++; return showCard(); }
     document.body.classList.add("practicing");
-    select(ci.t === "f" ? ci.region : null); highlight(P.revealed && ci.t === "c" ? condRegions(ci.id) : []);
+    var rc = ci.c.ref.charAt(0) === "c" ? condRegions(ci.c.ref.slice(2)) : [];
+    select(ci.region); highlight(P.revealed ? rc : []);
     var h = '<div class="pbar"><span style="width:' + Math.round(P.i / P.deck.length * 100) + '%"></span></div>' +
       '<div class="crumb">Card ' + (P.i + 1) + " of " + P.deck.length + " · " + esc(ci.label) + ' · <a href="#practice" id="pquit">End round</a></div>' + promptHtml(ci);
-    if (!P.revealed) h += '<textarea id="pans" rows="4" placeholder="Your answer: what it is, what it could point to, next step...">' + esc(P.answer) + "</textarea>" +
+    if (!P.revealed) h += '<textarea id="pans" rows="3" placeholder="Your answer...">' + esc(P.answer) + "</textarea>" +
       '<div class="btools"><button type="button" class="primary" id="preveal">Reveal answer</button><button type="button" id="pskip">Skip</button></div>';
-    else h += (P.answer ? '<div class="yours"><span class="lab">Your answer</span>' + esc(P.answer) + "</div>" : "") + answerHtml(ci) +
+    else h += (P.answer ? '<div class="yours"><span class="lab">Your answer</span>' + esc(P.answer) + "</div>" : "") + answerHtml(ci) + fbHtml(k) +
       '<div class="grade"><span class="meta">How did you do?</span><button type="button" data-g="got" class="g-got">1 · Got it</button><button type="button" data-g="part" class="g-part">2 · Partly</button><button type="button" data-g="miss" class="g-miss">3 · Missed</button></div>';
     panel.innerHTML = h;
     document.getElementById("pquit").onclick = function (e) { e.preventDefault(); go("practice"); };
@@ -682,12 +709,17 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
       document.getElementById("pskip").onclick = function () { P.i++; P.answer = ""; showCard(); };
       ta.focus();
     }
+    panel.querySelectorAll(".fbt").forEach(function (b) {
+      b.onclick = function () { var t = b.dataset.t; setFb(k, function (f) { var i = f.tags.indexOf(t); if (i >= 0) f.tags.splice(i, 1); else f.tags.push(t); }); b.classList.toggle("on"); };
+    });
+    var note = document.getElementById("fbnote");
+    if (note) note.oninput = function () { setFb(k, function (f) { f.note = note.value.trim(); }); };
     panel.querySelectorAll(".grade button").forEach(function (b) { b.onclick = function () { grade(b.dataset.g); }; });
     window.scrollTo(0, 0);
   }
   function reveal() { var ta = document.getElementById("pans"); if (ta) P.answer = ta.value.trim(); P.revealed = true; showCard(); }
   function grade(g) {
-    var k = P.deck[P.i], h = loadHist(); h[k] = { g: g, t: Date.now() }; saveHist(h);
+    var k = P.deck[P.i], h = loadJ(STORE); h[k] = { g: g, t: Date.now() }; saveJ(STORE, h);
     P.got[k] = g; P.i++; P.revealed = false; P.answer = ""; showCard();
   }
   function showSummary() {
@@ -695,24 +727,27 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     var n = { got: 0, part: 0, miss: 0, skip: 0 }, byReg = {}, missed = [];
     P.deck.forEach(function (k) {
       var g = P.got[k] || "skip", ci = cardInfo(k); n[g]++;
-      if (ci && ci.t === "f") { var r = byReg[ci.region] = byReg[ci.region] || { got: 0, part: 0, miss: 0, skip: 0 }; r[g]++; }
+      var rk = ci && ci.region ? ci.region : "basics", r = byReg[rk] = byReg[rk] || { got: 0, part: 0, miss: 0, skip: 0 }; r[g]++;
       if (g === "part" || g === "miss") missed.push(k);
     });
-    highlight(missed.map(function (k) { var ci = cardInfo(k); return ci && ci.t === "f" ? ci.region : null; }).filter(Boolean));
+    highlight(missed.map(function (k) { var ci = cardInfo(k); return ci && ci.region; }).filter(Boolean));
     var h = "<h2>Round done</h2>" + '<div class="score"><div><b class="g-got">' + n.got + '</b>Got it</div><div><b class="g-part">' + n.part + '</b>Partly</div><div><b class="g-miss">' + n.miss + "</b>Missed</div>" + (n.skip ? "<div><b>" + n.skip + "</b>Skipped</div>" : "") + "</div>" +
       (missed.length ? '<p class="meta">Regions with misses are lit on the baby.</p>' : "");
-    var regs = order.filter(function (r) { return byReg[r.id]; });
-    if (regs.length) h += '<h3>By region</h3><table class="simple"><thead><tr><th>Region</th><th>Got it</th><th>Partly</th><th>Missed</th></tr></thead><tbody>' +
-      regs.map(function (r) { var x = byReg[r.id]; return '<tr><td><a href="#r-' + r.id + '">' + esc(r.name) + "</a></td><td>" + x.got + "</td><td>" + x.part + "</td><td>" + x.miss + "</td></tr>"; }).join("") + "</tbody></table>";
+    var rows = order.filter(function (r) { return byReg[r.id]; }).map(function (r) { return ['<a href="#r-' + r.id + '">' + esc(r.name) + "</a>", byReg[r.id]]; });
+    if (byReg.basics) rows.push(["Nursery basics", byReg.basics]);
+    if (rows.length) h += '<h3>By region</h3><table class="simple"><thead><tr><th>Region</th><th>Got it</th><th>Partly</th><th>Missed</th></tr></thead><tbody>' +
+      rows.map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1].got + "</td><td>" + x[1].part + "</td><td>" + x[1].miss + "</td></tr>"; }).join("") + "</tbody></table>";
     if (missed.length) h += "<h3>To review (" + missed.length + ")</h3>" + missed.map(function (k) {
-      var ci = cardInfo(k);
-      return ci.t === "f" ? '<a class="chip" href="#f-' + ci.id + '">' + esc(F[ci.id].name) + "</a>" : ci.t === "c" ? '<a class="chip" href="#c-' + ci.id + '">' + esc(C[ci.id].name) + "</a>" : '<span class="chip">' + esc(basic(ci.id).topic + ": " + basic(ci.id).q) + "</span>";
+      var c = PC[k], t = c.ref.charAt(0), id = c.ref.slice(2);
+      return t === "b" ? '<span class="chip" title="' + esc(c.a) + '">' + esc(c.q) + "</span>" : '<a class="chip" href="#' + t + "-" + id + '" title="' + esc(c.a) + '">' + esc(c.q) + "</a>";
     }).join("");
-    h += '<div class="btools">' + (missed.length ? '<button type="button" class="primary" id="pagain">Redo these ' + missed.length + "</button>" : "") + '<button type="button" id="phome">New round</button></div>';
+    h += '<div class="btools">' + (missed.length ? '<button type="button" class="primary" id="pagain">Redo these ' + missed.length + "</button>" : "") +
+      '<button type="button" id="phome">New round</button><button type="button" id="psave2">Save for Claude</button></div>';
     panel.innerHTML = h;
     var b;
     if ((b = document.getElementById("pagain"))) b.onclick = function () { startRound(missed); };
     document.getElementById("phome").onclick = function () { P.deck = null; go("practice"); };
+    document.getElementById("psave2").onclick = saveForClaude;
   }
 
   function showSearch(q) {

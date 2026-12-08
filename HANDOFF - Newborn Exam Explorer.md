@@ -144,6 +144,20 @@ Medical student. Concise and exam-oriented; learns by mechanism and discriminati
 - **Mode 2 ("mystery baby": a vignette built from several findings, guess the condition) is deferred** by the owner; don't build it unless asked.
 - `tables.html` does not load `nursery.js` yet (optional: add a Nursery table there).
 
+### Changed Dec 8 (evening), owner feedback: "the questions feel weird / not helpful"
+- The owner said the first cards (show the finding, then "name it, what it points to, next step") asked three things at once and felt circular. **Practice now runs on authored cards in `data/practice.js`** (table `practice`, 117 cards: 99 exam cards placed by region + 18 nursery basics). Each card has **one question, one short answer, and an answer-type hint**, Anki-shaped so they can become Anki cards later. Fields: `id`, `ref` (`f:`/`c:`/`b:` row it is taught from), `region` (only for c:/b: cards placed in the exam walk), `q`, `a`, `hint`, `why` (one-line hinge; look-alike pairs name the sorting feature). The reveal shows the answer + why, with the referenced table row folded under "More from the table".
+- The `hy` flags and auto-built "put it together" cards are no longer used by Practice (the flags still drive the HY badges).
+- **Per-card feedback:** under each answer, toggle tags (Good card, Question vague, Answer unclear or too long, Too easy, Not high-yield, Wrong? Check it) plus a comment box. Stored in localStorage `nbx-feedback-v1`; grades now in `nbx-practice-v2` keyed by card id. **Save for Claude** (Practice home and round summary) downloads `newborn-practice-feedback-<date>.json` (`format: nbx-practice-feedback/1`, cards with q, a, grade, tags, note). Next session: read that file, then rewrite, cut or add cards in `data/practice.js` (learning loop, like the Anki Workshop).
+- **Anki later (after the talk, owner's call):** the plan is cards → Anki per the vault's Anki Handbook (`_review/Claude Code/Anki/1 Anki Handbook.md`), and app reviews → Anki. Findings so far: an .apkg import only carries review history for cards new to the collection ("Import any learning progress"); existing cards keep their scheduling. Live sync would need the AnkiConnect add-on (`answerCards`, ease 1-4); owner deferred installing it. His Again step is 12 h, so the idea is to send only each card's first grade of the day and keep in-app redos app-only.
+
+### Accuracy pass (Dec 8, before the talk)
+Every row of findings (170), conditions (130), nursery (19), Ballard, reflexes and the embryology weeks was re-read against standard references. Changes:
+- Trisomy 13 `who` said "less common than 13 and 18"; now "third most common autosomal trisomy at birth (after 21 and 18)".
+- Hep B (`nursery: hepb`): added the policy note: ACIP voted in Dec 2025 to drop the universal birth dose for HBsAg-negative mothers; AAP still recommends it; federal status is in flux. Starred.
+- RSV (`nursery: rsv`): clesrovimab added as an equal option to nirsevimab (ACIP June 2025); second-season nirsevimab note. Checked against the CDC page (reviewed Nov 2026).
+- New sources: `aap-hepb`, `cdc-clesrovimab`.
+- Nothing else needed changing. The from-memory items in section 8 matched standard values (AAP 2020 pulse-ox algorithm, New Ballard angles and score table, reflex ages, ROP 31 weeks PMA or 4 weeks, DDH ultrasound at 6 weeks, cataract surgery by 6-8 weeks); their stars stay until checked against the primary documents.
+
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
 - Pulse-ox screen cutoffs (AAP 2020)
