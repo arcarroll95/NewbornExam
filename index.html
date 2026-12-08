@@ -138,6 +138,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
 .hy{font-size:10px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:1px}
 .popts{display:grid;gap:7px;margin:14px 0}.popts label{font-size:14.5px;cursor:pointer}
 .popts select{font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);margin-left:6px;max-width:100%}
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0}.deck{text-align:left;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;display:grid;gap:4px}.deck span{font-size:13.5px}.deck.on{border-color:var(--accent,#2b6cb0);box-shadow:0 0 0 2px var(--accent,#2b6cb0) inset}
 .btools button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
 .pbar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-bottom:8px}.pbar span{display:block;height:100%;background:var(--accent)}
 .pq{font-size:22px;margin:8px 0 10px}
@@ -231,8 +232,10 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
 <script src="data/ballard.js"></script>
 <script src="data/embryology.js"></script>
 <script src="data/media.js"></script>
+<script src="data/conditions-id.js"></script>
 <script src="data/nursery.js"></script>
 <script src="data/practice.js"></script>
+<script src="data/practice-id.js"></script>
 <script>
 // FRAME: reads the NB tables and draws them. No medical content in this script.
 (function () {
@@ -586,7 +589,7 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
 
   // ---------- Practice tab: nursery rounds (self-graded; the cards live in data/practice.js) ----------
   // Each card asks one thing, has a short answer, and points (ref) at the table row it is taught from.
-  var P = { opts: { exam: true, basics: true, shuffle: false, region: "" }, deck: null, i: 0, revealed: false, answer: "", got: {} };
+  var P = { opts: { deck: "quick", group: "", shuffle: false }, deck: null, i: 0, revealed: false, answer: "", got: {} };  // P.deck = the current round's card ids
   var STORE = "nbx-practice-v2", FB = "nbx-feedback-v1";  // this browser only: grades { id: {g, t} }, feedback { id: {tags, note, t} }
   var FBTAGS = [["good", "Good card"], ["vague", "Question vague"], ["answer", "Answer unclear or too long"], ["easy", "Too easy"], ["low", "Not high-yield"], ["wrong", "Wrong? Check it"]];
   function loadJ(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } }
@@ -597,29 +600,43 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
   }
   function basic(id) { return (NB.nursery || []).filter(function (b) { return b.id === id; })[0]; }
   function refRow(ref) { var t = ref.charAt(0), id = ref.slice(2); return t === "f" ? F[id] : t === "c" ? C[id] : t === "b" ? basic(id) : null; }
-  function cardRegion(c) { var id = c.ref.slice(2); return c.ref.charAt(0) === "f" && F[id] ? F[id].region : (c.region || "basics"); }
+  // Decks (data/practice.js "decks"): a deck either lists card ids ("cards") or takes every card whose "deck" field matches its id.
+  // Cards are grouped by exam region (groupBy "region", nursery basics last) or by age band (groupBy "age", NB.idAges).
+  var DECKS = NB.decks || [], DK = {}; DECKS.forEach(function (d) { DK[d.id] = d; });
+  var AGE = {}; (NB.idAges || []).forEach(function (a) { AGE[a.id] = a; });
+  function cardDeck(c) { return c.deck || "exam"; }
+  function cardGroup(c) {                                  // region id, "basics", or age band id
+    if (cardDeck(c) === "id") return c.age;
+    var id = c.ref.slice(2); return c.ref.charAt(0) === "f" && F[id] ? F[id].region : (c.region || "basics");
+  }
+  function groupName(g) { return R[g] ? R[g].name : AGE[g] ? AGE[g].name : "Nursery basics"; }
   var PCARDS = (NB.practice || []).filter(function (c) {
-    var ok = !!refRow(c.ref) && (cardRegion(c) === "basics" || !!R[cardRegion(c)]);
-    if (!ok) console.warn("Practice card with a bad ref or region:", c.id); return ok;
+    var g = cardGroup(c), ok = !!refRow(c.ref) && (g === "basics" || !!R[g] || !!AGE[g]);
+    if (!ok) console.warn("Practice card with a bad ref, region or age:", c.id); return ok;
   });
   var PC = {}; PCARDS.forEach(function (c) { PC[c.id] = c; });
-  function allKeys(o) {                                    // exam order: cards by region, then nursery basics
-    var d = [];
-    if (o.exam) order.forEach(function (r) { if (o.region && o.region !== r.id) return; PCARDS.forEach(function (c) { if (cardRegion(c) === r.id) d.push(c.id); }); });
-    if (o.basics && !o.region) PCARDS.forEach(function (c) { if (cardRegion(c) === "basics") d.push(c.id); });
-    return d;
+  function deckGroups(d) {                                 // [{id, name}] in deck order
+    if (d.groupBy === "age") return (NB.idAges || []).map(function (a) { return { id: a.id, name: a.name }; });
+    return order.map(function (r) { return { id: r.id, name: r.n + ". " + r.name }; }).concat([{ id: "basics", name: "Nursery basics" }]);
+  }
+  function allKeys(deckId, group) {                        // the deck's cards in group order, optionally one group only
+    var d = DK[deckId]; if (!d) return [];
+    var pool = d.cards ? d.cards.filter(function (id) { return PC[id]; }).map(function (id) { return PC[id]; }) : PCARDS.filter(function (c) { return cardDeck(c) === deckId; });
+    var out = [];
+    deckGroups(d).forEach(function (g) { if (group && group !== g.id) return; pool.forEach(function (c) { if (cardGroup(c) === g.id) out.push(c.id); }); });
+    return out;
   }
   function shuffle(d) { for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = d[i]; d[i] = d[j]; d[j] = t; } return d; }
   function cardInfo(k) {
     var c = PC[k]; if (!c) return null;
-    var rg = cardRegion(c);
-    return { c: c, region: rg === "basics" ? null : rg, label: rg === "basics" ? "Nursery basics · " + basic(c.ref.slice(2)).topic : R[rg].name };
+    var g = cardGroup(c);
+    return { c: c, group: g, region: R[g] ? g : null, label: g === "basics" ? "Nursery basics · " + basic(c.ref.slice(2)).topic : groupName(g) };
   }
   function startRound(keys) { P.deck = keys; P.i = 0; P.got = {}; P.revealed = false; P.answer = ""; showCard(); }
   function saveForClaude() {
     var hist = loadJ(STORE), fb = loadJ(FB);
     var out = { format: "nbx-practice-feedback/1", saved: new Date().toISOString(), cards: PCARDS.filter(function (c) { return hist[c.id] || fb[c.id]; }).map(function (c) {
-      return { id: c.id, ref: c.ref, q: c.q, a: c.a, grade: hist[c.id] ? hist[c.id].g : null, tags: fb[c.id] ? fb[c.id].tags : [], note: fb[c.id] ? fb[c.id].note : "" };
+      return { id: c.id, deck: cardDeck(c), ref: c.ref, q: c.q, a: c.a, grade: hist[c.id] ? hist[c.id].g : null, tags: fb[c.id] ? fb[c.id].tags : [], note: fb[c.id] ? fb[c.id].note : "" };
     }) };
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
@@ -629,34 +646,38 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
 
   function showPracticeHome() {
     document.body.classList.remove("practicing"); select(null); highlight([]);
-    var o = P.opts, hist = loadJ(STORE), fb = loadJ(FB);
+    var o = P.opts, d = DK[o.deck] || DECKS[0], hist = loadJ(STORE), fb = loadJ(FB);
     var graded = Object.keys(hist).filter(cardInfo).length, commented = Object.keys(fb).filter(cardInfo).length;
-    var misses = allKeys({ exam: true, basics: true }).filter(function (k) { return hist[k] && hist[k].g !== "got"; });
-    var chk = function (k, label) { return '<label><input type="checkbox" data-o="' + k + '"' + (o[k] ? " checked" : "") + "> " + esc(label) + "</label>"; };
-    var h = "<h2>Practice: nursery rounds</h2><p>Walk the newborn exam head to toe. Each card asks one thing. Type your answer, reveal, and grade yourself (spelling doesn't matter). Under each answer you can mark how the card felt and leave a comment; when you're done, press <b>Save for Claude</b> and send me the file.</p>" +
-      '<div class="popts">' + chk("exam", "Exam cards, head to toe (" + allKeys({ exam: true }).length + ")") +
-      chk("basics", "Nursery basics: prophylaxis, screens, feeding, discharge (" + allKeys({ basics: true }).length + ")") +
-      chk("shuffle", "Shuffle instead of exam order") +
-      '<label>Region <select id="preg"><option value="">All regions</option>' + order.map(function (r) { return '<option value="' + r.id + '"' + (o.region === r.id ? " selected" : "") + ">" + r.n + ". " + esc(r.name) + "</option>"; }).join("") + "</select></label>" +
-      '<span class="meta">Picking one region practices only its cards.</span></div>' +
-      '<div class="btools"><button type="button" class="primary" id="pstart">Start round (' + allKeys(o).length + " cards)</button>" +
+    var keys = allKeys(d.id, o.group), misses = allKeys(d.id).filter(function (k) { return hist[k] && hist[k].g !== "got"; });
+    var groups = deckGroups(d).filter(function (g) { return allKeys(d.id, g.id).length; });
+    var h = "<h2>Practice</h2><p>Each card asks one thing. Type your answer, reveal, and grade yourself (spelling doesn't matter). Mark how a card felt or leave a comment any time; when you're done, press <b>Save for Claude</b> and send me the file.</p>" +
+      '<div class="decks">' + DECKS.map(function (x) {
+        var n = allKeys(x.id).length, done = allKeys(x.id).filter(function (k) { return hist[k]; }).length;
+        return '<button type="button" class="deck' + (x.id === d.id ? " on" : "") + '" data-d="' + x.id + '"><b>' + esc(x.name) + "</b><span>" + esc(x.blurb) + '</span><span class="meta">' + n + " cards · about " + Math.max(5, Math.round(n * 25 / 60 / 5) * 5) + " min · " + done + " done</span></button>";
+      }).join("") + "</div>" +
+      '<div class="popts"><label><input type="checkbox" id="pshuf"' + (o.shuffle ? " checked" : "") + "> Shuffle instead of " + (d.groupBy === "age" ? "age" : "exam") + ' order</label>' +
+      '<label>Section <select id="pgrp"><option value="">All (' + allKeys(d.id).length + ")</option>" + groups.map(function (g) { return '<option value="' + g.id + '"' + (o.group === g.id ? " selected" : "") + ">" + esc(g.name) + " (" + allKeys(d.id, g.id).length + ")</option>"; }).join("") + "</select></label></div>" +
+      '<div class="btools"><button type="button" class="primary" id="pstart">Start ' + esc(d.name) + " (" + keys.length + " cards)</button>" +
       (P.deck && P.i < P.deck.length ? '<button type="button" id="presume">Resume round (card ' + (P.i + 1) + " of " + P.deck.length + ")</button>" : "") +
-      (misses.length ? '<button type="button" id="pmiss">Review my misses (' + misses.length + ")</button>" : "") +
+      (misses.length ? '<button type="button" id="pmiss">Review my misses here (' + misses.length + ")</button>" : "") +
       (graded || commented ? '<button type="button" id="psave">Save for Claude (' + commented + " commented, " + graded + " graded)</button>" : "") +
       (graded ? '<button type="button" id="pclear">Clear my grades</button>' : "") + "</div>" +
-      '<p class="meta">Keys: Ctrl+Enter reveals · 1 Got it · 2 Partly · 3 Missed. Grades and comments are saved in this browser only.</p>';
-    h += "<details><summary>See all nursery basics</summary>" + (NB.nursery || []).map(function (b) {
+      '<p class="meta">Keys: Ctrl+Enter reveals · 1 Got it · 2 Partly · 3 Missed. Grades and comments are saved in this browser only, shared across decks.</p>';
+    if (d.groupBy === "age") h += '<h3>Bugs and empiric treatment by age</h3><table class="simple"><thead><tr><th>Age</th><th>Main infections</th><th>Empiric anchor</th></tr></thead><tbody>' +
+      (NB.idAges || []).map(function (a) { return "<tr><td><b>" + esc(a.name) + "</b></td><td>" + esc(a.bugs) + "</td><td>" + esc(a.empiric) + "</td></tr>"; }).join("") + "</tbody></table>";
+    else h += "<details><summary>See all nursery basics</summary>" + (NB.nursery || []).map(function (b) {
       return '<div class="card" style="margin:8px 0"><span class="lab">' + esc(b.topic) + "</span><h4>" + esc(b.q) + "</h4>" + esc(b.a) + "</div>";
     }).join("") + "</details>";
     panel.innerHTML = h;
-    panel.querySelectorAll("input[data-o]").forEach(function (x) { x.onchange = function () { P.opts[x.dataset.o] = x.checked; showPracticeHome(); }; });
-    document.getElementById("preg").onchange = function () { P.opts.region = this.value; showPracticeHome(); };
-    document.getElementById("pstart").onclick = function () { var d = allKeys(P.opts); if (P.opts.shuffle) shuffle(d); if (d.length) startRound(d); };
+    panel.querySelectorAll(".deck").forEach(function (x) { x.onclick = function () { P.opts.deck = x.dataset.d; P.opts.group = ""; showPracticeHome(); }; });
+    document.getElementById("pshuf").onchange = function () { P.opts.shuffle = this.checked; };
+    document.getElementById("pgrp").onchange = function () { P.opts.group = this.value; showPracticeHome(); };
+    document.getElementById("pstart").onclick = function () { var k = allKeys(d.id, P.opts.group); if (P.opts.shuffle) shuffle(k); if (k.length) startRound(k); };
     var b;
     if ((b = document.getElementById("presume"))) b.onclick = showCard;
     if ((b = document.getElementById("pmiss"))) b.onclick = function () { startRound(P.opts.shuffle ? shuffle(misses.slice()) : misses.slice()); };
     if ((b = document.getElementById("psave"))) b.onclick = saveForClaude;
-    if ((b = document.getElementById("pclear"))) b.onclick = function () { if (confirm("Clear your saved grades in this browser? Your comments are kept.")) { saveJ(STORE, {}); showPracticeHome(); } };
+    if ((b = document.getElementById("pclear"))) b.onclick = function () { if (confirm("Clear your saved grades in this browser (all decks)? Your comments are kept.")) { saveJ(STORE, {}); showPracticeHome(); } };
   }
 
   function promptHtml(ci) {
@@ -696,7 +717,7 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
     var h = '<div class="pbar"><span style="width:' + Math.round(P.i / P.deck.length * 100) + '%"></span></div>' +
       '<div class="crumb">Card ' + (P.i + 1) + " of " + P.deck.length + " · " + esc(ci.label) + ' · <a href="#practice" id="pquit">End round</a></div>' + promptHtml(ci);
     if (!P.revealed) h += '<textarea id="pans" rows="3" placeholder="Your answer...">' + esc(P.answer) + "</textarea>" +
-      '<div class="btools"><button type="button" class="primary" id="preveal">Reveal answer</button><button type="button" id="pskip">Skip</button></div>';
+      '<div class="btools"><button type="button" class="primary" id="preveal">Reveal answer</button><button type="button" id="pskip">Skip</button></div>' + fbHtml(k);
     else h += (P.answer ? '<div class="yours"><span class="lab">Your answer</span>' + esc(P.answer) + "</div>" : "") + answerHtml(ci) + fbHtml(k) +
       '<div class="grade"><span class="meta">How did you do?</span><button type="button" data-g="got" class="g-got">1 · Got it</button><button type="button" data-g="part" class="g-part">2 · Partly</button><button type="button" data-g="miss" class="g-miss">3 · Missed</button></div>';
     panel.innerHTML = h;
@@ -724,19 +745,21 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
   }
   function showSummary() {
     document.body.classList.remove("practicing"); select(null);
-    var n = { got: 0, part: 0, miss: 0, skip: 0 }, byReg = {}, missed = [];
+    var n = { got: 0, part: 0, miss: 0, skip: 0 }, byG = {}, gOrder = [], missed = [];
     P.deck.forEach(function (k) {
       var g = P.got[k] || "skip", ci = cardInfo(k); n[g]++;
-      var rk = ci && ci.region ? ci.region : "basics", r = byReg[rk] = byReg[rk] || { got: 0, part: 0, miss: 0, skip: 0 }; r[g]++;
+      if (!ci) return;
+      if (!byG[ci.group]) { byG[ci.group] = { got: 0, part: 0, miss: 0, skip: 0 }; gOrder.push(ci.group); }
+      byG[ci.group][g]++;
       if (g === "part" || g === "miss") missed.push(k);
     });
-    highlight(missed.map(function (k) { var ci = cardInfo(k); return ci && ci.region; }).filter(Boolean));
+    var lit = [];
+    missed.forEach(function (k) { var ci = cardInfo(k), rs = ci.region ? [ci.region] : ci.c.ref.charAt(0) === "c" ? condRegions(ci.c.ref.slice(2)) : []; rs.forEach(function (r) { if (lit.indexOf(r) < 0) lit.push(r); }); });
+    highlight(lit);
     var h = "<h2>Round done</h2>" + '<div class="score"><div><b class="g-got">' + n.got + '</b>Got it</div><div><b class="g-part">' + n.part + '</b>Partly</div><div><b class="g-miss">' + n.miss + "</b>Missed</div>" + (n.skip ? "<div><b>" + n.skip + "</b>Skipped</div>" : "") + "</div>" +
-      (missed.length ? '<p class="meta">Regions with misses are lit on the baby.</p>' : "");
-    var rows = order.filter(function (r) { return byReg[r.id]; }).map(function (r) { return ['<a href="#r-' + r.id + '">' + esc(r.name) + "</a>", byReg[r.id]]; });
-    if (byReg.basics) rows.push(["Nursery basics", byReg.basics]);
-    if (rows.length) h += '<h3>By region</h3><table class="simple"><thead><tr><th>Region</th><th>Got it</th><th>Partly</th><th>Missed</th></tr></thead><tbody>' +
-      rows.map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1].got + "</td><td>" + x[1].part + "</td><td>" + x[1].miss + "</td></tr>"; }).join("") + "</tbody></table>";
+      (lit.length ? '<p class="meta">Exam regions tied to your misses are lit on the baby.</p>' : "");
+    if (gOrder.length) h += '<h3>By section</h3><table class="simple"><thead><tr><th>Section</th><th>Got it</th><th>Partly</th><th>Missed</th></tr></thead><tbody>' +
+      gOrder.map(function (g) { var x = byG[g]; return "<tr><td>" + (R[g] ? '<a href="#r-' + g + '">' + esc(groupName(g)) + "</a>" : esc(groupName(g))) + "</td><td>" + x.got + "</td><td>" + x.part + "</td><td>" + x.miss + "</td></tr>"; }).join("") + "</tbody></table>";
     if (missed.length) h += "<h3>To review (" + missed.length + ")</h3>" + missed.map(function (k) {
       var c = PC[k], t = c.ref.charAt(0), id = c.ref.slice(2);
       return t === "b" ? '<span class="chip" title="' + esc(c.a) + '">' + esc(c.q) + "</span>" : '<a class="chip" href="#' + t + "-" + id + '" title="' + esc(c.a) + '">' + esc(c.q) + "</a>";

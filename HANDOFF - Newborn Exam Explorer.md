@@ -158,6 +158,17 @@ Every row of findings (170), conditions (130), nursery (19), Ballard, reflexes a
 - New sources: `aap-hepb`, `cdc-clesrovimab`.
 - Nothing else needed changing. The from-memory items in section 8 matched standard values (AAP 2020 pulse-ox algorithm, New Ballard angles and score table, reflex ages, ROP 31 weeks PMA or 4 weeks, DDH ultrasound at 6 weeks, cataract surgery by 6-8 weeks); their stars stay until checked against the primary documents.
 
+
+### Added Dec 8 (late), owner request: decks, Quick rounds, Peds ID
+- **Decks** (`NB.add("decks", …)` at the end of `data/practice.js`). The Practice home shows one button per deck (card count, rough minutes, how many done). A deck either lists card ids (`cards`, curated) or takes every card whose `deck` field equals its id (cards with no `deck` field belong to `exam`). `groupBy` is `region` (exam order, nursery basics last) or `age` (`NB.idAges`). The section dropdown, Review my misses and the summary table all follow the chosen deck. Grades and feedback stay keyed by card id in `nbx-practice-v2` / `nbx-feedback-v1`, so the owner's ~100 graded cards carry over.
+  - `quick` **Quick rounds**: 33 hand-picked cards, head to toe, ~12-15 min. The core a neonatologist stresses.
+  - `exam` **Full newborn exam**: all 121 exam + nursery cards.
+  - `id` **Peds infectious disease**: 41 cards in `data/practice-id.js` (`deck:"id"`, `age` band), newborn → teen. Newborn-band cards point at the existing newborn rows (`c:eos`, `b:gbs`, `c:hsv`, TORCH, `c:gc-conj`), so revealing them lights the exam regions: that is the "how the newborn exam ties into ID" link. The ID deck home shows a bugs + empiric-treatment-by-age table.
+- **`data/conditions-id.js`** (new): 27 conditions (cat "Infection: infant to teen", each with an `age` field) written from AAP/IDSA/AHA/PIDS guidance in our own words, plus `NB.add("idAges", …)` (5 bands: name, bugs, empiric) and 9 new sources (AAP febrile infant 2021, AAP UTI, AHA Kawasaki, AAP AOM, IDSA GAS, AAP bronchiolitis, PIDS/IDSA CAP, PIDS osteo, IDSA Lyme). Loaded by `index.html` (before the practice files) and `tables.html`. Counts now: 155 conditions, 162 practice cards. Starred: febrile-infant cutoffs, mono return-to-sport timing.
+- **Card edits from the owner's feedback JSON:** `sga-pattern` (asymmetric = third trimester), `hypogly-first` (names the at-risk group: infant of a diabetic mother), `hypothermia` why gives normal axillary temp, new `vitals-temp` / `vitals-hr` / `vitals-rr`, `pge1` why lists ductal-dependent lesions vs the closing drugs, new `pda-close`. The comment box already shows before reveal (owner wanted to comment while answering).
+- **Lecture-note template** in the vault: `_templates/Lecture Notes COPY PASTABLE.md` (big picture, raw notes, pearls, disagreements, cards wanted, questions for Claude). Private vault file, not in this repo.
+- **Next, after the talk (owner chose this): a private "Study Rounds" app in the vault.** Same engine, loads per-course "packs" (one data folder per course: conditions, practice cards, decks), reuses this repo's engine and data by relative path instead of copying, and keeps private/qbank-derived content out of the public repo. Plan the engine split (frame code → shared file) before adding a second course. Anki export/sync after that (AnkiConnect install needs the owner's OK).
+
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
 - Pulse-ox screen cutoffs (AAP 2020)
