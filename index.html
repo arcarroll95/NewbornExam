@@ -134,6 +134,21 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
 .band{fill:var(--chip)}.dot{fill:var(--emergency);stroke:var(--bg);stroke-width:2}
 .tl-bar{fill:var(--accent);opacity:.75}.tl-open{fill:url(#fade)}.tl-term{stroke:var(--emergency);stroke-width:1.5;stroke-dasharray:3 3}
 .imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.imgs figure{margin:0}.imgs img{width:100%;border:1px solid var(--line);border-radius:8px}.imgs figcaption{font-size:12.5px;color:var(--muted)}
+/* practice tab */
+.hy{font-size:10px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.popts{display:grid;gap:7px;margin:14px 0}.popts label{font-size:14.5px;cursor:pointer}
+.popts select{font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);margin-left:6px;max-width:100%}
+.btools button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+.pbar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-bottom:8px}.pbar span{display:block;height:100%;background:var(--accent)}
+.pq{font-size:22px;margin:8px 0 10px}
+.vignette{border-left:4px solid var(--accent);background:var(--chip);padding:10px 14px;border-radius:8px;font-size:16.5px;line-height:1.5}.vignette .lab{display:block;margin-bottom:4px}
+#pans{width:100%;margin-top:12px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.yours{margin:12px 0;padding:8px 12px;border:1px dashed var(--line);border-radius:8px;white-space:pre-wrap}.yours .lab{display:block}
+.ans{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}.ans h2{margin-top:6px}
+.grade{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;position:sticky;bottom:0;background:var(--panel);padding:10px 0;border-top:1px solid var(--line)}
+.grade button{font:inherit;font-size:14.5px;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer;border:1.5px solid currentColor;background:var(--panel)}
+.g-got{color:var(--normal)}.g-part{color:var(--abnormal)}.g-miss{color:var(--emergency)}
+.score{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.score div{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:96px}.score b{display:block;font-size:24px}
 @media (max-width:820px){main{grid-template-columns:1fr}#babycol{position:static}#baby{max-height:52vh}.grid{grid-template-columns:1fr}.lab{padding-top:6px}}
 </style>
 </head>
@@ -142,6 +157,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
   <h1>Newborn Exam Explorer</h1>
   <nav class="tabs" id="tabs">
     <a href="#" data-tab="exam" class="on">Exam</a>
+    <a href="#practice" data-tab="practice">Practice</a>
     <a href="#ballard" data-tab="ballard">Ballard &amp; growth</a>
     <a href="#embryo" data-tab="embryo">Embryology</a>
     <a href="tables.html">All tables</a>
@@ -208,6 +224,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
 <script src="data/ballard.js"></script>
 <script src="data/embryology.js"></script>
 <script src="data/media.js"></script>
+<script src="data/nursery.js"></script>
 <script>
 // FRAME: reads the NB tables and draws them. No medical content in this script.
 (function () {
@@ -272,7 +289,7 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     KINDS.forEach(function (k) {
       var ks = fs.filter(function (f) { return f.kind === k; }); if (!ks.length) return;
       h += '<h3 class="k-' + k + '">' + esc(KIND_LABEL[k]) + '</h3><ul class="flist">' + ks.map(function (f) {
-        return '<li><a class="fl-' + k + '" href="#f-' + f.id + '">' + esc(f.name) + (mediaFor([f.id]).length ? ' <span title="Has a picture">📷</span>' : "") + (f.links.length ? '<span class="n">' + f.links.length + " condition" + (f.links.length > 1 ? "s" : "") + "</span>" : "") + "</a></li>";
+        return '<li><a class="fl-' + k + '" href="#f-' + f.id + '">' + esc(f.name) + (f.hy ? ' <span class="hy" title="High-yield for the nursery">HY</span>' : "") + (mediaFor([f.id]).length ? ' <span title="Has a picture">📷</span>' : "") + (f.links.length ? '<span class="n">' + f.links.length + " condition" + (f.links.length > 1 ? "s" : "") + "</span>" : "") + "</a></li>";
       }).join("") + "</ul>";
     });
     var i = order.indexOf(r);
@@ -559,6 +576,145 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
     refresh();
   }
 
+  // ---------- Practice tab: nursery rounds (self-graded; every card is built from the tables) ----------
+  // Card keys: "f:<finding id>" (hy findings), "c:<condition id>" (hy conditions seen in 3+ regions), "b:<nursery id>".
+  var P = { opts: { finds: true, syn: true, basics: true, shuffle: false, region: "" }, deck: null, i: 0, revealed: false, answer: "", got: {} };
+  var STORE = "nbx-practice-v1";                           // this browser only: { key: {g, t} }
+  function loadHist() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+  function saveHist(h) { try { localStorage.setItem(STORE, JSON.stringify(h)); } catch (e) {} }
+  function condRegions(id) {
+    var regs = []; (condFindings[id] || []).forEach(function (x) { if (regs.indexOf(x.f.region) < 0) regs.push(x.f.region); });
+    return regs.sort(function (a, b) { return R[a].n - R[b].n; });
+  }
+  function synIds() { return NB.conditions.filter(function (c) { return c.hy && condRegions(c.id).length >= 4; }).map(function (c) { return c.id; }); }
+  function basic(id) { return (NB.nursery || []).filter(function (b) { return b.id === id; })[0]; }
+  function allKeys(o) {                                    // exam order: findings by region, then syndromes, then nursery basics
+    var d = [];
+    if (o.finds) order.forEach(function (r) { if (o.region && o.region !== r.id) return; NB.findings.forEach(function (f) { if (f.hy && f.region === r.id) d.push("f:" + f.id); }); });
+    if (o.syn && !o.region) synIds().forEach(function (id) { d.push("c:" + id); });
+    if (o.basics && !o.region) (NB.nursery || []).forEach(function (b) { d.push("b:" + b.id); });
+    return d;
+  }
+  function shuffle(d) { for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = d[i]; d[i] = d[j]; d[j] = t; } return d; }
+  function cardInfo(k) {
+    var t = k.charAt(0), id = k.slice(2);
+    if (t === "f" && F[id]) return { t: t, id: id, label: R[F[id].region].name, region: F[id].region };
+    if (t === "c" && C[id]) return { t: t, id: id, label: "Put it together" };
+    if (t === "b" && basic(id)) return { t: t, id: id, label: "Nursery basics · " + basic(id).topic };
+    return null;
+  }
+  function startRound(keys) { P.deck = keys; P.i = 0; P.got = {}; P.revealed = false; P.answer = ""; showCard(); }
+
+  function showPracticeHome() {
+    document.body.classList.remove("practicing"); select(null); highlight([]);
+    var o = P.opts, hist = loadHist(), keys = Object.keys(hist).filter(cardInfo);
+    var all = allKeys({ finds: true, syn: true, basics: true }), misses = all.filter(function (k) { return hist[k] && hist[k].g !== "got"; });
+    var chk = function (k, label) { return '<label><input type="checkbox" data-o="' + k + '"' + (o[k] ? " checked" : "") + "> " + esc(label) + "</label>"; };
+    var h = "<h2>Practice: nursery rounds</h2><p>Walk the newborn exam head to toe. Each card shows what you see; type what it is, what it could point to and your next step, then reveal the answer and grade yourself. You decide whether you got it, so spelling doesn't matter.</p>" +
+      '<div class="popts">' + chk("finds", "High-yield findings, head to toe (" + NB.findings.filter(function (f) { return f.hy; }).length + ")") +
+      chk("syn", "Put it together: where else on the baby do you look? (" + synIds().length + " conditions)") +
+      chk("basics", "Nursery basics: prophylaxis, screens, feeding, discharge (" + (NB.nursery || []).length + ")") +
+      chk("shuffle", "Shuffle instead of exam order") +
+      '<label>Region <select id="preg"><option value="">All regions</option>' + order.map(function (r) { return '<option value="' + r.id + '"' + (o.region === r.id ? " selected" : "") + ">" + r.n + ". " + esc(r.name) + "</option>"; }).join("") + "</select></label>" +
+      '<span class="meta">Picking one region practices only its findings.</span></div>' +
+      '<div class="btools"><button type="button" class="primary" id="pstart">Start round (' + allKeys(o).length + " cards)</button>" +
+      (P.deck && P.i < P.deck.length ? '<button type="button" id="presume">Resume round (card ' + (P.i + 1) + " of " + P.deck.length + ")</button>" : "") +
+      (misses.length ? '<button type="button" id="pmiss">Review my misses (' + misses.length + ")</button>" : "") +
+      (keys.length ? '<button type="button" id="pclear">Clear my history</button>' : "") + "</div>" +
+      '<p class="meta">Keys: Ctrl+Enter reveals · 1 Got it · 2 Partly · 3 Missed. Grades are saved in this browser only' + (keys.length ? " (" + keys.length + " cards graded so far)" : "") + ".</p>";
+    h += "<details><summary>See all nursery basics</summary>" + (NB.nursery || []).map(function (b) {
+      return '<div class="card" style="margin:8px 0"><span class="lab">' + esc(b.topic) + "</span><h4>" + esc(b.q) + "</h4>" + esc(b.a) + "</div>";
+    }).join("") + "</details>";
+    panel.innerHTML = h;
+    panel.querySelectorAll("input[data-o]").forEach(function (x) { x.onchange = function () { P.opts[x.dataset.o] = x.checked; showPracticeHome(); }; });
+    document.getElementById("preg").onchange = function () { P.opts.region = this.value; showPracticeHome(); };
+    document.getElementById("pstart").onclick = function () { var d = allKeys(P.opts); if (P.opts.shuffle) shuffle(d); if (d.length) startRound(d); };
+    var b;
+    if ((b = document.getElementById("presume"))) b.onclick = showCard;
+    if ((b = document.getElementById("pmiss"))) b.onclick = function () { startRound(P.opts.shuffle ? shuffle(misses.slice()) : misses.slice()); };
+    if ((b = document.getElementById("pclear"))) b.onclick = function () { if (confirm("Clear all your saved practice grades in this browser?")) { saveHist({}); showPracticeHome(); } };
+  }
+
+  function promptHtml(ci) {
+    if (ci.t === "f") { var f = F[ci.id]; return '<h2 class="pq">What could this be?</h2><div class="vignette"><span class="lab">' + esc(R[f.region].name) + " · you see</span>" + esc(f.see) + '</div><p class="meta">Name the finding or process, what it could point to, and your next step.</p>'; }
+    if (ci.t === "c") return '<h2 class="pq">' + esc(C[ci.id].name) + "</h2><p>Where else on the baby do you look? Name the findings, head to toe.</p>";
+    return '<h2 class="pq">' + esc(basic(ci.id).q) + "</h2>";
+  }
+  function answerHtml(ci) {
+    var h = '<div class="ans"><h3>Answer</h3>';
+    if (ci.t === "f") {
+      var f = F[ci.id];
+      h += "<h2>" + esc(f.name) + "</h2>" + kindPill(f.kind) + '<div class="grid">' + field("Why", f.why) + field("Next step", f.next) + "</div>" +
+        (f.links.length ? '<h3>Points to</h3><ul class="links">' + f.links.map(function (l) { return "<li>" + condChip(l.c) + '<span class="why">' + esc(l.why) + "</span></li>"; }).join("") + "</ul>"
+          : "<p><b>No disease behind it: normal or a benign variant. Reassure.</b></p>") +
+        picsHtml(mediaFor([f.id]), true) + '<p class="meta"><a href="#f-' + f.id + '">Open the full finding page</a></p>';
+    } else if (ci.t === "c") {
+      var c = C[ci.id], fl = condFindings[ci.id] || [];
+      h += condRegions(ci.id).map(function (rid) {
+        return '<div class="rgname" style="font-weight:600;margin:8px 0 4px">' + esc(R[rid].name) + "</div>" + fl.filter(function (x) { return x.f.region === rid; }).map(function (x) { return '<a class="chip" href="#f-' + x.f.id + '" title="' + esc(x.why) + '">' + esc(x.f.name) + "</a>"; }).join("");
+      }).join("") + '<div class="grid">' + field("Mechanism", c.patho) + field("Best next test", c.dx) + "</div>" + '<p class="meta"><a href="#c-' + c.id + '">Open the full condition page</a></p>';
+    } else {
+      var b = basic(ci.id);
+      h += '<div class="grid">' + field("In short", b.a) + field("Why", b.why) + "</div>" + (b.star ? '<div class="star">⭐ Check: ' + esc(b.star) + "</div>" : "") +
+        '<p class="meta">' + (b.src || []).map(function (s) { return esc(S[s] ? S[s].ref : s); }).join("<br>") + "</p>";
+    }
+    return h + "</div>";
+  }
+  function showCard() {
+    if (!P.deck || !P.deck.length) return showPracticeHome();
+    if (P.i >= P.deck.length) return showSummary();
+    var k = P.deck[P.i], ci = cardInfo(k); if (!ci) { P.i++; return showCard(); }
+    document.body.classList.add("practicing");
+    select(ci.t === "f" ? ci.region : null); highlight(P.revealed && ci.t === "c" ? condRegions(ci.id) : []);
+    var h = '<div class="pbar"><span style="width:' + Math.round(P.i / P.deck.length * 100) + '%"></span></div>' +
+      '<div class="crumb">Card ' + (P.i + 1) + " of " + P.deck.length + " · " + esc(ci.label) + ' · <a href="#practice" id="pquit">End round</a></div>' + promptHtml(ci);
+    if (!P.revealed) h += '<textarea id="pans" rows="4" placeholder="Your answer: what it is, what it could point to, next step...">' + esc(P.answer) + "</textarea>" +
+      '<div class="btools"><button type="button" class="primary" id="preveal">Reveal answer</button><button type="button" id="pskip">Skip</button></div>';
+    else h += (P.answer ? '<div class="yours"><span class="lab">Your answer</span>' + esc(P.answer) + "</div>" : "") + answerHtml(ci) +
+      '<div class="grade"><span class="meta">How did you do?</span><button type="button" data-g="got" class="g-got">1 · Got it</button><button type="button" data-g="part" class="g-part">2 · Partly</button><button type="button" data-g="miss" class="g-miss">3 · Missed</button></div>';
+    panel.innerHTML = h;
+    document.getElementById("pquit").onclick = function (e) { e.preventDefault(); go("practice"); };
+    var ta = document.getElementById("pans");
+    if (ta) {
+      ta.oninput = function () { P.answer = ta.value; };
+      ta.onkeydown = function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); reveal(); } };
+      document.getElementById("preveal").onclick = reveal;
+      document.getElementById("pskip").onclick = function () { P.i++; P.answer = ""; showCard(); };
+      ta.focus();
+    }
+    panel.querySelectorAll(".grade button").forEach(function (b) { b.onclick = function () { grade(b.dataset.g); }; });
+    window.scrollTo(0, 0);
+  }
+  function reveal() { var ta = document.getElementById("pans"); if (ta) P.answer = ta.value.trim(); P.revealed = true; showCard(); }
+  function grade(g) {
+    var k = P.deck[P.i], h = loadHist(); h[k] = { g: g, t: Date.now() }; saveHist(h);
+    P.got[k] = g; P.i++; P.revealed = false; P.answer = ""; showCard();
+  }
+  function showSummary() {
+    document.body.classList.remove("practicing"); select(null);
+    var n = { got: 0, part: 0, miss: 0, skip: 0 }, byReg = {}, missed = [];
+    P.deck.forEach(function (k) {
+      var g = P.got[k] || "skip", ci = cardInfo(k); n[g]++;
+      if (ci && ci.t === "f") { var r = byReg[ci.region] = byReg[ci.region] || { got: 0, part: 0, miss: 0, skip: 0 }; r[g]++; }
+      if (g === "part" || g === "miss") missed.push(k);
+    });
+    highlight(missed.map(function (k) { var ci = cardInfo(k); return ci && ci.t === "f" ? ci.region : null; }).filter(Boolean));
+    var h = "<h2>Round done</h2>" + '<div class="score"><div><b class="g-got">' + n.got + '</b>Got it</div><div><b class="g-part">' + n.part + '</b>Partly</div><div><b class="g-miss">' + n.miss + "</b>Missed</div>" + (n.skip ? "<div><b>" + n.skip + "</b>Skipped</div>" : "") + "</div>" +
+      (missed.length ? '<p class="meta">Regions with misses are lit on the baby.</p>' : "");
+    var regs = order.filter(function (r) { return byReg[r.id]; });
+    if (regs.length) h += '<h3>By region</h3><table class="simple"><thead><tr><th>Region</th><th>Got it</th><th>Partly</th><th>Missed</th></tr></thead><tbody>' +
+      regs.map(function (r) { var x = byReg[r.id]; return '<tr><td><a href="#r-' + r.id + '">' + esc(r.name) + "</a></td><td>" + x.got + "</td><td>" + x.part + "</td><td>" + x.miss + "</td></tr>"; }).join("") + "</tbody></table>";
+    if (missed.length) h += "<h3>To review (" + missed.length + ")</h3>" + missed.map(function (k) {
+      var ci = cardInfo(k);
+      return ci.t === "f" ? '<a class="chip" href="#f-' + ci.id + '">' + esc(F[ci.id].name) + "</a>" : ci.t === "c" ? '<a class="chip" href="#c-' + ci.id + '">' + esc(C[ci.id].name) + "</a>" : '<span class="chip">' + esc(basic(ci.id).topic + ": " + basic(ci.id).q) + "</span>";
+    }).join("");
+    h += '<div class="btools">' + (missed.length ? '<button type="button" class="primary" id="pagain">Redo these ' + missed.length + "</button>" : "") + '<button type="button" id="phome">New round</button></div>';
+    panel.innerHTML = h;
+    var b;
+    if ((b = document.getElementById("pagain"))) b.onclick = function () { startRound(missed); };
+    document.getElementById("phome").onclick = function () { P.deck = null; go("practice"); };
+  }
+
   function showSearch(q) {
     q = q.toLowerCase(); select(null); highlight([]);
     var hit = function (s) { return String(s || "").toLowerCase().indexOf(q) >= 0; };
@@ -578,8 +734,10 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
   function goBack() { if (navDepth > 0) { navDepth -= 2; history.back(); } else go(""); }
   function route() {
     navDepth++;
+    document.body.classList.remove("practicing");
     var h = decodeURIComponent(location.hash.slice(1)), tab = "exam";
-    if (h.indexOf("r-") === 0) showRegion(h.slice(2));
+    if (h === "practice") { tab = "practice"; showPracticeHome(); }
+    else if (h.indexOf("r-") === 0) showRegion(h.slice(2));
     else if (h.indexOf("f-") === 0) showFinding(h.slice(2));
     else if (h.indexOf("c-") === 0) showCondition(h.slice(2));
     else if (h === "sources") { tab = "sources"; showSources(); }
@@ -602,6 +760,10 @@ svg.chart{width:100%;max-width:640px;height:auto;display:block}
   q.addEventListener("input", function () { clearTimeout(qt); qt = setTimeout(function () { var v = q.value.trim(); if (v.length > 1) showSearch(v); else route(); }, 150); });
   document.addEventListener("keydown", function (e) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (document.body.classList.contains("practicing")) {   // practice keys: 1/2/3 grade after reveal
+      if (P.revealed && /^[123]$/.test(e.key)) { e.preventDefault(); grade(["got", "part", "miss"][+e.key - 1]); }
+      return;
+    }
     if (e.key === "Backspace") { e.preventDefault(); return goBack(); }
     if (document.body.classList.contains("wide")) return;
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;

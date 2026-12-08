@@ -132,9 +132,22 @@ Medical student. Concise and exam-oriented; learns by mechanism and discriminati
 - **Back / Home bar (Dec 7):** every page except home has ← Back (stays inside the app; goes home if there is no in-app history) and ⌂ Exam home. Backspace = Back.
 - **Embryology tab** (see files table).
 
+### Added Dec 8 (laptop), owner request: Practice tab, Mode 1 "Nursery rounds"
+- **What it is:** `#practice` tab. Walks head to toe through high-yield cards; the owner types an answer, reveals (button or Ctrl+Enter), then **self-grades** Got it / Partly / Missed (keys 1/2/3). No auto-grader or spell check, by the owner's choice. The summary screen shows the score, a by-region table, chips for the misses, and lights the regions with misses on the baby. Buttons: Redo these, New round, Resume, Review my misses, Clear history.
+- **Card sources (all from data, no medical text in code):**
+  - `"hy":1` on 58 findings (prompt = the finding, answer = its linked conditions + why + next step)
+  - `"hy":1` on 65 conditions; those linked to 4 or more regions become "put it together" cards (22), which light every affected region
+  - **`data/nursery.js`** (new table `nursery`, 19 rows: prophylaxis, screens, feeding/output, discharge), with 10 new sources. Fields: id, topic, q, a, why, src, star.
+- Options: findings, put-it-together, nursery basics, shuffle, one region only. 99 cards in all.
+- **Storage:** grades go in localStorage `nbx-practice-v1` as {key: {g, t}}. Keys: `f:<finding>`, `c:<condition>`, `b:<nursery>`. They stay on that browser only.
+- Region lists now show an **HY** badge on flagged findings.
+- **Mode 2 ("mystery baby": a vignette built from several findings, guess the condition) is deferred** by the owner; don't build it unless asked.
+- `tables.html` does not load `nursery.js` yet (optional: add a Nursery table there).
+
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
 - Pulse-ox screen cutoffs (AAP 2020)
+- ⭐ Nursery basics (Dec 8): HBIG timing when the mother's HBsAg status is unknown (ACIP 2018), newborn weight-loss cutoffs (7-10%, regain by 10-14 days), current RSV guidance (maternal vaccine vs nirsevimab), vitamin K dose range
 - Renal ultrasound for an isolated single umbilical artery or preauricular tag (practice varies)
 - Dense congenital cataract surgery timing
 - ROP screening start
