@@ -204,7 +204,13 @@ Every row of findings (170), conditions (130), nursery (19), Ballard, reflexes a
   - Body and spine: umbilical hernia observe to 4-5 years, no strapping; simple dimple criteria; hair tuft → split cord, lipoma → lipomyelomeningocele.
   - Skin and HSV: RICH/NICH/PICH, GLUT1-negative; scalp electrode as an HSV risk.
   - Numbers: CMV 1 in 200; syphilis about 1 in 950; NAS about 7 per 1,000; CAH 1 in 15,000; Noonan, NF1, TSC, 22q, Hirschsprung, SMA, Pierre Robin, VACTERL.
-- **Still unsourced (`check`):** hypospadias, torsion, choanal atresia, duodenal atresia, TTN, RDS, PPHN and HIE rates, cataract and glaucoma rates, CHD-windows wording, the reflex ages.
+- ⭐ **Second pass (Dec 9, later):** 77 of 102 "how common" rows now have source links.
+  - **Corrected:** hypospadias 1 in 200 → 1 in 150 (CDC); pyloric stenosis 2-3 → 2-5 per 1,000; MAS "1 in 8" → 1 in 6 term births with 2-10% developing MAS; cryptorchidism wording (3% term); choanal atresia (registries closer to 1 in 10,000); glaucoma upper bound 18,000; PUV 1 in 4,000-8,000; neuroblastoma (dropped the unverified 1 in 7,000); HIE reworded (1-4 per 1,000 is all neonatal encephalopathy); parachute appears 6-9 months, not 8-9.
+  - **Reflexes:** Moro, ATNR, Galant and palmar grasp ages confirmed.
+- **Still unsourced (`check`):**
+  - Reflex ages: stepping (2 months) and plantar grasp (9-12 months).
+  - Rate rows: Potter, IDM, rubella, both conjunctivitis rows, omphalitis, isoimmune, kernicterus, polycythemia, NAIT, subgaleal, Erb, Klumpke, HIE, hypoglycemia, PPHN, laryngomalacia, PDA, meconium ileus, hydronephrosis, MCDK, bladder exstrophy, ROP, thyroglossal.
+  - Wording only: FGR (SGA = 10% is true by definition).
 
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:

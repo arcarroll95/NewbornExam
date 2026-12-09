@@ -12,8 +12,9 @@ NB.add("rounds", [
  "refs":["f:vitals-normal","f:periodic-breathing","f:apnea","f:meconium-normal","f:no-meconium","f:no-void","b:weight-loss","b:output","f:three-vessel"]},
 
 {"id":"reflexes","title":"Primitive reflexes","big":"Brainstem and spinal reflexes that the maturing cortex later suppresses: absent, asymmetric or persistent reflexes are the finding.",
- "points":["Absent or weak everywhere: a depressed or floppy baby (HIE, sedation, sepsis, neuromuscular disease).","Asymmetric: think of a local cause first. Moro or grasp missing on one side = brachial plexus palsy, broken clavicle or humerus, or (rarely) a hemispheric lesion.","Persisting past the usual age (for example Moro or ATNR after about 6 months): an early sign of cerebral palsy or motor delay.","Parachute is the opposite: a protective reaction that should appear around 8-9 months and stay for life."],
+ "points":["Absent or weak everywhere: a depressed or floppy baby (HIE, sedation, sepsis, neuromuscular disease).","Asymmetric: think of a local cause first. Moro or grasp missing on one side = brachial plexus palsy, broken clavicle or humerus, or (rarely) a hemispheric lesion.","Persisting past the usual age (for example Moro or ATNR after about 6 months): an early sign of cerebral palsy or motor delay.","Parachute is the opposite: a protective reaction that should appear around 6-9 months and stay for life."],
  "auto":"reflexes",
+ "src":["sp-reflex","gp-parachute"],
  "refs":["f:reflexes-normal","f:asym-moro","f:erb-posture","f:clavicle-crepitus","f:hypotonia","f:encephalopathy"]},
 
 {"id":"benign-skin","title":"Reassure: skin","big":"Benign rashes come and go in a well baby; vesicles, petechiae and early jaundice do not belong on this list.",
@@ -64,7 +65,7 @@ NB.add("rounds", [
    ["Small heart with white, congested lungs in a very blue baby","Obstructed TAPVR: looks like lung disease and PGE1 cannot relieve the obstruction; emergency surgery"],
    ["Left axis deviation in a cyanotic baby (newborns are normally right-axis)","Tricuspid atresia; a superior axis with a murmur suggests an AV canal defect"]]}],
  "star":"Looked up Dec 9: the 150 / 100 mmHg cutoffs match published tables; 100-150 is a gray zone, and severe PPHN or lung disease can also fail to rise. Echo has mostly replaced this test.",
- "src":["hyperoxia","utmb-cyan","tapvr-msd","tapvr-evelina"],
+ "src":["hyperoxia","utmb-cyan","wa-chd","tapvr-msd","tapvr-evelina"],
  "refs":["f:central-cyanosis","f:cchd-fail","f:weak-femorals","c:pphn","c:tga","c:hlhs","c:coarctation","c:tof","c:tapvr","c:ebstein"]},
 
 {"id":"murmurs","title":"Murmurs: innocent vs worrying, by age","big":"Timing tells you a lot: shunt murmurs grow as lung pressure falls, while stenosis murmurs are there from day one.",
