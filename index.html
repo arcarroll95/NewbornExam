@@ -59,6 +59,7 @@ h3{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05e
 .fl-normal{border-left-color:var(--normal)!important}.fl-variant{border-left-color:var(--variant)!important}.fl-abnormal{border-left-color:var(--abnormal)!important}.fl-emergency{border-left-color:var(--emergency)!important}
 a.chip{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:12px;background:var(--chip);color:var(--accent);text-decoration:none;font-size:14px}
 a.chip:hover{text-decoration:underline}
+.tscroll{overflow-x:auto}.rtable td{font-size:14px;vertical-align:top}.rtable th{font-size:13px;text-align:left}
 .rounds .rbig{font-size:18px;font-weight:600;border-left:4px solid var(--accent);padding:6px 12px;background:var(--chip);border-radius:6px}.rounds .rpts li{font-size:16px;line-height:1.5;margin:6px 0}.rdots{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}.rdots a{width:10px;height:10px;border-radius:50%;background:var(--line)}.rdots a.on{background:var(--accent)}.rchip .kdot{font-style:normal;font-size:11px}span.chip{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:12px;background:var(--chip);font-size:14px}
 .links li{margin:0 0 8px}.links .why{color:var(--muted);font-size:13.5px;display:block;margin-left:4px}
 .links{list-style:none;padding:0;margin:0}
@@ -814,7 +815,19 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
         var fs = em.filter(function (f) { return f.region === r.id; }); if (!fs.length) return "";
         return '<tr><td><a href="#r-' + r.id + '">' + esc(r.name) + "</a></td><td>" + fs.map(function (f) { return refChip("f:" + f.id); }).join("") + "</td></tr>";
       }).join("") + "</tbody></table>";
-    } else if (refs.length) body = '<h3>On the exam</h3><div class="rrefs">' + refs.map(refChip).join("") + '</div><p class="meta">● colour = normal, reassure, work up, act now. Hover for the next step; click for the full row.</p>';
+    } else {
+      var tables = (s.tables || []).slice();
+      if (s.auto === "reflexes") tables.unshift({ title: "How to check each one", head: ["Reflex", "How", "Normal response", "Gone by"],
+        rows: (NB.reflexes || []).map(function (x) { return [x.name, x.how, x.response, x.gone]; }) });
+      body = tables.map(function (t) {
+        return "<h3>" + esc(t.title) + '</h3><div class="tscroll"><table class="simple rtable"><thead><tr>' + t.head.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+          t.rows.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td>" + (i ? esc(c) : "<b>" + esc(c) + "</b>") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+      }).join("");
+      var pics = mediaFor(refs.filter(function (r) { return r.charAt(0) === "f"; }).map(function (r) { return r.slice(2); }));
+      if (pics.length) body += "<h3>Pictures</h3>" + picsHtml(pics);
+      if (refs.length) body += '<h3>On the exam</h3><div class="rrefs">' + refs.map(refChip).join("") + '</div><p class="meta">● colour = normal, reassure, work up, act now. Hover for the next step; click for the full row.</p>';
+      if (s.star) body += '<p class="meta">⭐ ' + esc(s.star) + "</p>";
+    }
     select(null); highlight(refRegions(refs));
     panel.innerHTML = '<div class="rounds"><div class="crumb">Rounds · ' + (slide + 1) + " of " + ROUNDS.length + '</div><div class="rdots">' +
       ROUNDS.map(function (x, i) { return '<a href="#rounds-' + (i + 1) + '" class="' + (i === slide ? "on" : "") + '" title="' + esc(x.title) + '"></a>'; }).join("") + "</div>" +

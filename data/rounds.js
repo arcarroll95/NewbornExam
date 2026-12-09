@@ -9,10 +9,15 @@ NB.add("rounds", [
 
 {"id":"first-day","title":"First day: what normal looks like","big":"Know the normal numbers and the first-day timeline; deviations are the workup triggers.",
  "points":["Vitals: HR 110-160, RR 30-60, axillary temp 36.5-37.5 C. Fever = rectal 38.0 C or higher, and in the first month that is a full sepsis workup.","Periodic breathing (pauses under 20 s, no color or heart-rate change) is normal; apnea is 20 s or more, or any pause with bradycardia or desaturation.","First void by 24 h and first meconium by 48 h; a delay points to obstruction (PUV, Hirschsprung, meconium ileus).","Weight loss up to about 7-10% is expected; back to birth weight by 10-14 days."],
- "refs":["f:vitals-normal","f:periodic-breathing","f:apnea","f:meconium-normal","f:no-meconium","f:no-void","b:weight-loss","b:output"]},
+ "refs":["f:vitals-normal","f:periodic-breathing","f:apnea","f:meconium-normal","f:no-meconium","f:no-void","b:weight-loss","b:output","f:three-vessel"]},
+
+{"id":"reflexes","title":"Primitive reflexes","big":"Brainstem and spinal reflexes that the maturing cortex later suppresses: absent, asymmetric or persistent reflexes are the finding.",
+ "points":["Absent or weak everywhere: a depressed or floppy baby (HIE, sedation, sepsis, neuromuscular disease).","Asymmetric: think of a local cause first. Moro or grasp missing on one side = brachial plexus palsy, broken clavicle or humerus, or (rarely) a hemispheric lesion.","Persisting past the usual age (for example Moro or ATNR after about 6 months): an early sign of cerebral palsy or motor delay.","Parachute is the opposite: a protective reaction that should appear around 8-9 months and stay for life."],
+ "auto":"reflexes",
+ "refs":["f:reflexes-normal","f:asym-moro","f:erb-posture","f:clavicle-crepitus","f:hypotonia","f:encephalopathy"]},
 
 {"id":"benign-skin","title":"Reassure: skin","big":"Benign rashes come and go in a well baby; vesicles, petechiae and early jaundice do not belong on this list.",
- "points":["Erythema toxicum (day 2-3, eosinophils) vs transient neonatal pustular melanosis (present at birth, neutrophils, leaves dark macules, more common in darker skin).","Milia, salmon patch (nevus simplex), dermal melanocytosis (document it so it is not mistaken for bruising), cutis marmorata, acrocyanosis.","Infantile hemangioma: absent or faint at birth, grows, then involutes. Port-wine stain is present at birth and does not fade (V1 face: think Sturge-Weber).","Red flags on skin: vesicles (HSV until proven otherwise), petechiae, jaundice in the first 24 h, central cyanosis."],
+ "points":["Erythema toxicum (day 2-3, eosinophils) vs transient neonatal pustular melanosis (present at birth, neutrophils, leaves dark macules, more common in darker skin).","Milia, salmon patch (nevus simplex), dermal melanocytosis (document it so it is not mistaken for bruising), cutis marmorata, acrocyanosis.","Infantile hemangioma: absent or faint at birth, grows for months, then slowly involutes. Congenital hemangiomas are the exception: fully grown at birth; RICH shrinks fast in the first year, NICH never shrinks. Port-wine stain is present at birth and does not fade (V1 face: think Sturge-Weber).","Red flags on skin: vesicles (HSV until proven otherwise), petechiae, jaundice in the first 24 h, central cyanosis."],
  "refs":["f:etn","f:tnpm","f:milia","f:nevus-simplex","f:dermal-melanocytosis","f:cutis-marmorata","f:hemangioma","f:port-wine","f:vesicles"]},
 
 {"id":"benign-head","title":"Reassure: head, face and mouth","big":"Swellings sort by when they appear and whether they cross sutures.",
@@ -21,15 +26,70 @@ NB.add("rounds", [
 
 {"id":"benign-body","title":"Reassure: chest, belly, genitals, limbs","big":"Maternal hormones and in-utero position explain most of the body variants.",
  "points":["Maternal estrogen: breast buds with milky discharge, swollen labia, white discharge and a small vaginal bleed.","Soft transient murmur in the first days (the ductus closing); umbilical hernia (most close by 4-5 years); hydrocele (most resolve by 1 year).","Hip click without a clunk, flexible positional foot deformities, postaxial polydactyly, isolated syndactyly.","Simple sacral dimple: under 5 mm, within 2.5 cm of the anus, midline, base visible. Anything else gets a spinal ultrasound."],
- "refs":["f:breast-buds","f:female-estrogen","f:murmur-transient","f:umbilical-hernia","f:hydrocele-f","f:hip-click","f:positional-foot","f:polydactyly","f:simple-dimple","f:atypical-dimple"]},
+ "tables":[
+  {"title":"Low-back skin markers: what they point to","head":["Marker","Points to","Next"],"rows":[
+   ["Simple dimple (all four rules met)","Nothing: a normal variant","Reassure, no imaging"],
+   ["Deep or large dimple, high above the gluteal cleft, or off midline","Dermal sinus tract: a channel to the spinal canal (meningitis, CSF leak)","Spinal ultrasound; MRI and neurosurgery if a tract is seen"],
+   ["Tuft of hair (\"faun tail\")","Split cord malformation (diastematomyelia) or tethered cord","Spinal ultrasound early, MRI"],
+   ["Soft fatty lump over the low spine","Lipomyelomeningocele: fat attached to the cord, tethering it","Spinal ultrasound early, MRI"],
+   ["Midline hemangioma, skin tag or tail, aplasia cutis","Tethered cord or another occult dysraphism","Spinal ultrasound early, MRI"],
+   ["Two or more markers together","Highest risk of all","MRI"]]},
+  {"title":"Feet: flexible (reassure) vs rigid (refer)","head":["Foot","What you see","Meaning"],"rows":[
+   ["Metatarsus adductus","Forefoot curves in, heel normal, straightens with gentle pressure","Packaging; most resolve. Check the hips"],
+   ["Calcaneovalgus","Foot folded up against the shin, flexible","Packaging; resolves with stretching"],
+   ["Clubfoot (talipes equinovarus)","Rigid: heel turned in and pointed down, forefoot in, can't be corrected","Ponseti casting soon after birth; check spine and hips"],
+   ["Congenital vertical talus","Rigid rocker-bottom sole","Look for trisomy 18 and neuromuscular disease; orthopedics"]]}],
+ "refs":["f:breast-buds","f:female-estrogen","f:murmur-transient","f:umbilical-hernia","f:hydrocele-f","f:hip-click","f:positional-foot","f:polydactyly","f:simple-dimple","f:atypical-dimple","f:clubfoot-f","f:rocker-bottom"]},
 
-{"id":"cyanosis","title":"Blue baby and the heart","big":"Central cyanosis that does not fix with oxygen is a ductal-dependent heart lesion until proven otherwise: start prostaglandin E1.",
- "points":["Acrocyanosis (blue hands and feet, pink lips) is normal; central cyanosis (tongue, lips) never is.","Hyperoxia test: PaO2 rises well on 100% O2 with lung disease, barely moves with cyanotic heart disease.","Pulse-ox screen after 24 h fails if below 90% anywhere, or below 95% in both hand and foot, or a hand-foot gap above 3% on repeat: echo.","PGE1 keeps the ductus open (TGA, HLHS, critical coarctation, pulmonary atresia). Indomethacin, ibuprofen or acetaminophen do the opposite: they close a PDA.","Weak femoral pulses or a big arm-leg gradient: coarctation, which can collapse when the ductus closes in the first 1-2 weeks."],
- "refs":["f:central-cyanosis","f:cchd-fail","f:weak-femorals","c:tga","c:hlhs","c:coarctation","c:tof","c:pda","c:pphn"]},
+{"id":"cyanosis","title":"Blue baby: heart or lungs?","big":"Central cyanosis that does not fix with oxygen in a comfortably breathing baby is a ductal-dependent heart lesion until proven otherwise: start prostaglandin E1.",
+ "points":["Acrocyanosis (blue hands and feet, pink lips) is normal; central cyanosis (tongue, lips) never is.","Step 1 at the bedside: is this the lungs or the heart? Look at how hard the baby is working, give oxygen, get a blood gas and a chest x-ray, and compare right hand vs foot saturation.","Pulse-ox screen after 24 h fails if below 90% anywhere, or below 95% in both hand and foot, or a hand-foot gap above 3% on repeat: echo.","PGE1 keeps the ductus open; watch for apnea. Indomethacin, ibuprofen or acetaminophen do the opposite: they close a PDA.","Echo is the answer, but the first move (oxygen, PGE1, antibiotics) never waits for it."],
+ "tables":[
+  {"title":"Step 1: lungs or heart?","head":["Clue","Points to the lungs","Points to the heart"],"rows":[
+   ["Work of breathing","Distressed: grunting, retractions, flaring","Fast but comfortable (\"happy tachypnea\")"],
+   ["100% oxygen (hyperoxia test)","PaO2 climbs (often above 150 mmHg)","PaO2 barely moves (usually under 100 mmHg): blood is bypassing the lungs"],
+   ["Blood gas CO2","High (the lungs are not ventilating)","Normal or low"],
+   ["Chest x-ray","Lung pattern (fluid, ground glass, patchy, air leak)","Lungs fairly clear; heart size or shape or lung blood flow is off"],
+   ["Right hand vs foot saturation","Hand higher than foot: PPHN (right-to-left flow across the ductus); also critical coarctation or HLHS","Foot higher than hand (reverse differential): TGA with high pulmonary pressure or an interrupted arch"],
+   ["Exam","Crackles, asymmetric breath sounds","Murmur, weak femorals, big liver, gallop; but many critical lesions have no murmur at all"]]},
+  {"title":"Step 2: the three ways heart disease shows up in a newborn","head":["Picture","When","Why","Lesions","First move"],"rows":[
+   ["Blue but comfortable","Hours to days","Blood can't get to the lungs (right-sided obstruction) or the two circulations run in parallel","Tetralogy, pulmonary or tricuspid atresia, Ebstein; TGA; truncus, TAPVR","PGE1 if ductal-dependent; echo"],
+   ["Gray, shocky, weak pulses, acidotic","Day 3 to 2 weeks, as the ductus closes","The body's blood flow depended on the ductus (left-sided obstruction)","HLHS, critical coarctation, interrupted arch, critical aortic stenosis","PGE1, support, echo; also treat as sepsis"],
+   ["Sweaty, tachypneic, poor feeding and growth, big liver","2 to 8 weeks, as lung resistance falls","Large left-to-right shunt floods the lungs","VSD, AV canal (Down syndrome), PDA, truncus","Diuretics, echo, cardiology for repair"]]},
+  {"title":"Step 3: x-ray and ECG clues to which side","head":["Clue","Think"],"rows":[
+   ["Dark lungs (too little pulmonary blood flow)","Right-sided obstruction: tetralogy, pulmonary or tricuspid atresia, Ebstein"],
+   ["Wet lungs (too much flow) and cyanotic","Mixing lesions: TGA, truncus, TAPVR"],
+   ["Boot-shaped heart / egg on a string / snowman / wall-to-wall heart","Tetralogy / TGA / supracardiac TAPVR / Ebstein"],
+   ["Small heart with white, congested lungs in a very blue baby","Obstructed TAPVR: looks like lung disease and does not respond to PGE1; needs surgery"],
+   ["Left axis deviation in a cyanotic baby (newborns are normally right-axis)","Tricuspid atresia; a superior axis with a murmur suggests an AV canal defect"]]}],
+ "star":"Hyperoxia-test cutoffs (150 / 100 mmHg) and the presentation windows are standard teaching values written from memory; check against a neonatal cardiology reference.",
+ "refs":["f:central-cyanosis","f:cchd-fail","f:weak-femorals","c:pphn","c:tga","c:hlhs","c:coarctation","c:tof","c:tapvr","c:ebstein"]},
 
-{"id":"breathing","title":"Breathing trouble","big":"Match the distress to the story: delivery route, gestational age, fluid, and the shape of the abdomen.",
- "points":["TTN: term, cesarean without labor, better in 24-72 h. RDS: preterm (surfactant deficiency), ground-glass x-ray, CPAP and surfactant; antenatal steroids prevent it.","Meconium aspiration: post-term, stained fluid, patchy x-ray, can cause PPHN. Pneumonia and sepsis can look like any of these: GBS risk matters.","CDH: scaphoid belly, bowel sounds in the chest, heart shifted. Do not bag-mask ventilate: intubate and decompress the stomach.","Cyanotic when quiet and pink when crying = choanal atresia (obligate nose breathers; can't pass a catheter). Sudden worsening with unequal breath sounds = pneumothorax."],
- "refs":["f:resp-distress","c:ttn","c:rds","c:mas","c:cdh","f:bowel-sounds-chest","c:pneumothorax","f:no-nasal-airflow","c:choanal-atresia"]},
+{"id":"murmurs","title":"Murmurs: innocent vs worrying, by age","big":"Timing tells you a lot: shunt murmurs grow as lung pressure falls, while stenosis murmurs are there from day one.",
+ "points":["Right after birth, lung resistance is still high, so VSD and PDA murmurs are often quiet; they appear over days to weeks.","A murmur present in the first hours is more likely a narrowed valve (aortic or pulmonic stenosis), tetralogy, or a leaking AV valve.","No murmur does not mean no heart disease: TGA and HLHS can be silent. That is why every baby gets a pulse-ox screen.","Red flags at any age: diastolic, holosystolic, loud (grade 3 or a thrill), harsh, a click, a single or fixed split S2, a gallop, weak femorals, cyanosis, poor feeding or growth."],
+ "tables":[{"title":"Murmurs by age","head":["Age","Innocent (reassure)","Worrying (pulses, pulse ox, four-limb BP, ECG, echo)"],"rows":[
+   ["First 1-2 days","Closing ductus: soft, brief, gone in a day or two","Murmur from birth: valve stenosis, tetralogy, AV valve leak. Any murmur with cyanosis, a failed screen or weak femorals"],
+   ["Days to about 6 weeks","Peripheral pulmonic stenosis: soft systolic at the upper left sternal border, heard in both armpits and the back, gone by about 6 months","VSD (harsh holosystolic, lower left sternal border) appearing as lung pressure falls; PDA (continuous machinery murmur, preterm); heart failure signs"],
+   ["Toddler to school age","Still's murmur (musical, vibratory, lower left sternal border, louder lying down); venous hum (continuous, at the neck, gone lying flat or turning the head)","Fixed split S2 (ASD), click (bicuspid aortic or pulmonic valve), diastolic murmur, louder standing (HCM)"]]}],
+ "star":"Ages are typical windows, not cutoffs.",
+ "refs":["f:murmur-transient","f:murmur-pathologic","f:single-s2","c:vsd","c:pda","c:avsd","c:tof"]},
+
+{"id":"breathing","title":"Breathing trouble","big":"First decide where the problem is (nose and airway, lungs, or not the lungs at all), then match the lung causes to the story and the x-ray.",
+ "points":["Grunting is the baby making its own PEEP: breathing out against a partly closed glottis to keep the alveoli open. It means lung disease.","Every distressed newborn gets: warmth, pre- and post-ductal saturations, glucose, a blood gas, a chest x-ray, and cultures with antibiotics if there is any infection risk.","CDH: scaphoid belly, bowel sounds in the chest, heart shifted. Do not bag-mask ventilate: intubate and decompress the stomach.","If the lungs look fine and oxygen doesn't help, go back to the heart slide."],
+ "tables":[
+  {"title":"Step 1: where is the problem?","head":["What you see","Level","Think"],"rows":[
+   ["Stridor or noisy breathing; blue when quiet, pink when crying; small jaw","Nose and upper airway","Choanal atresia (can't pass a catheter), laryngomalacia, Pierre Robin (place prone), vocal cord paralysis"],
+   ["Grunting, retractions, flaring, crackles","Lungs","TTN, RDS, meconium aspiration, pneumonia, pneumothorax, CDH, PPHN"],
+   ["Fast but comfortable breathing","Not the lungs","Cyanotic heart disease, metabolic acidosis (sepsis, inborn error), hypoglycemia, anemia or polycythemia"],
+   ["Apnea, weak effort, floppy","Brain or muscle","Prematurity, HIE, maternal opioids or magnesium, seizures, sepsis, SMA, myotonic dystrophy"]]},
+  {"title":"Step 2: lung causes by story and x-ray","head":["Cause","Story","X-ray","What you do"],"rows":[
+   ["TTN","Term or late preterm, cesarean without labor","Fluid in the fissures, streaky perihilar lines","Support; better in 24-72 h"],
+   ["RDS","Preterm, infant of a diabetic mother","Ground glass, air bronchograms, low volumes","CPAP, surfactant; antenatal steroids prevent it"],
+   ["Meconium aspiration","Post-term, meconium-stained fluid","Patchy infiltrates, hyperinflation, air leak","Support; watch for PPHN"],
+   ["Pneumonia or sepsis","GBS-positive, chorioamnionitis, long rupture of membranes","Anything; can mimic RDS","Cultures, ampicillin plus gentamicin"],
+   ["Pneumothorax","Sudden worsening, often after positive pressure","Air outside the lung; bright transillumination at the bedside","Needle if under tension, then chest tube"],
+   ["CDH","Scaphoid belly, usually left side","Bowel loops and the NG tube in the chest","Intubate, no bag-mask, decompress the stomach"],
+   ["PPHN","Post-term, meconium, sepsis, CDH; hand saturation higher than foot","Lungs often less sick than the baby looks","Oxygen, ventilation, inhaled nitric oxide, avoid acidosis"]]}],
+ "refs":["f:resp-distress","c:ttn","c:rds","c:mas","c:cdh","f:bowel-sounds-chest","c:pneumothorax","c:pphn","f:no-nasal-airflow","c:choanal-atresia","c:pierre-robin","c:laryngomalacia"]},
 
 {"id":"jaundice","title":"Jaundice","big":"Jaundice in the first 24 h is never physiologic, and direct (conjugated) hyperbilirubinemia at any age is never normal.",
  "points":["Physiologic jaundice peaks around day 3-5. Under 24 h: hemolysis until proven otherwise (blood type, direct Coombs, smear, reticulocytes; think G6PD).","Breastfeeding jaundice (first week, too little intake: fix the feeding) vs breast milk jaundice (after the first week, well baby, can last weeks).","Plot total bilirubin on the hour-specific nomogram to decide on phototherapy or exchange.","Prolonged jaundice, pale stools, dark urine: fractionated bilirubin; direct above 1.0 mg/dL is abnormal. Biliary atresia needs a Kasai before about 60 days.","Untreated severe hyperbilirubinemia: kernicterus (arching, high-pitched cry, later hearing loss and choreoathetosis)."],

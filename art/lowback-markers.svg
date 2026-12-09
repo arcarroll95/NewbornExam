@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="15">
+  <title>Low-back skin markers: simple dimple vs markers of occult spinal dysraphism</title>
+  <rect width="880" height="420" fill="#fff"/>
+  <!-- left: simple dimple -->
+  <text x="190" y="28" text-anchor="middle" font-weight="700" font-size="17" fill="#2e7d4f">Simple dimple: reassure</text>
+  <path d="M70 60 Q60 200 80 300 Q110 380 190 385 Q270 380 300 300 Q320 200 310 60 Z" fill="#f4dcc8" stroke="#b98a6a" stroke-width="2"/>
+  <path d="M190 250 Q186 320 190 385" fill="none" stroke="#b98a6a" stroke-width="2"/>
+  <path d="M120 330 Q150 300 186 320 M260 330 Q230 300 194 320" fill="none" stroke="#c9a084" stroke-width="2"/>
+  <line x1="190" y1="60" x2="190" y2="245" stroke="#d9b79c" stroke-width="2" stroke-dasharray="4 6"/>
+  <circle cx="190" cy="262" r="5" fill="#7a4e33"/>
+  <line x1="196" y1="262" x2="336" y2="205" stroke="#2e7d4f" stroke-width="1.5"/>
+  <text x="338" y="190" fill="#2e7d4f">all four:</text>
+  <text x="338" y="208" fill="#333">· under 5 mm</text>
+  <text x="338" y="226" fill="#333">· within 2.5 cm of anus</text>
+  <text x="338" y="244" fill="#333">· midline</text>
+  <text x="338" y="262" fill="#333">· base visible</text>
+  <!-- right: markers -->
+  <text x="575" y="28" text-anchor="middle" font-weight="700" font-size="17" fill="#b5651d">Markers: spinal ultrasound</text>
+  <path d="M455 60 Q445 200 465 300 Q495 380 575 385 Q655 380 685 300 Q705 200 695 60 Z" fill="#f4dcc8" stroke="#b98a6a" stroke-width="2"/>
+  <path d="M575 250 Q571 320 575 385" fill="none" stroke="#b98a6a" stroke-width="2"/>
+  <path d="M505 330 Q535 300 571 320 M645 330 Q615 300 579 320" fill="none" stroke="#c9a084" stroke-width="2"/>
+  <line x1="575" y1="60" x2="575" y2="245" stroke="#d9b79c" stroke-width="2" stroke-dasharray="4 6"/>
+  <!-- hair tuft -->
+  <g stroke="#4a3426" stroke-width="2" fill="none"><path d="M565 92 q-6 -18 -2 -30"/><path d="M572 92 q-2 -20 4 -32"/><path d="M579 92 q4 -18 12 -26"/><path d="M586 94 q8 -14 18 -18"/><path d="M560 96 q-12 -12 -20 -14"/></g>
+  <!-- lipoma -->
+  <ellipse cx="575" cy="140" rx="34" ry="20" fill="#efcdb3" stroke="#b98a6a" stroke-width="1.5"/>
+  <!-- hemangioma -->
+  <ellipse cx="575" cy="188" rx="18" ry="13" fill="#d9434e" opacity=".85"/>
+  <!-- skin tag -->
+  <path d="M575 222 q10 4 8 18 q-6 4 -10 -2 z" fill="#e7b89a" stroke="#a7785a"/>
+  <!-- atypical dimple: high, off midline, big -->
+  <circle cx="602" cy="250" r="9" fill="#7a4e33"/>
+  <g font-size="14" fill="#333">
+    <line x1="590" y1="78" x2="712" y2="70" stroke="#b5651d"/><text x="714" y="66">hair tuft</text><text x="714" y="82" fill="#777">split cord</text>
+    <line x1="609" y1="140" x2="712" y2="128" stroke="#b5651d"/><text x="714" y="124">fatty lump</text><text x="714" y="140" fill="#777">lipomyelo-</text><text x="714" y="155" fill="#777">meningocele</text>
+    <line x1="593" y1="188" x2="712" y2="190" stroke="#b5651d"/><text x="714" y="186">hemangioma</text><text x="714" y="202" fill="#777">tethered cord</text>
+    <line x1="585" y1="232" x2="712" y2="240" stroke="#b5651d"/><text x="714" y="236">skin tag</text><text x="714" y="252" fill="#777">tethered cord</text>
+    <line x1="608" y1="258" x2="712" y2="290" stroke="#b5651d"/><text x="714" y="288">big, high or</text><text x="714" y="303">off-midline dimple</text><text x="714" y="318" fill="#777">dermal sinus</text>
+  </g>
+  <text x="440" y="410" text-anchor="middle" font-size="13" fill="#666">Schematic drawing (Newborn Exam Explorer). Two or more markers = highest risk: MRI.</text>
+</svg>
