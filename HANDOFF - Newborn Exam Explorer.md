@@ -189,6 +189,23 @@ Every row of findings (170), conditions (130), nursery (19), Ballard, reflexes a
 - Condition pages: open on the condition alone; **⇄ Compare with another condition** reveals the compare picker. "Shares signs with" chips each have a **vs** button.
 - 7 more Commons pictures: Turner webbed neck, cystic hygroma, Beckwith-Wiedemann (annotated + infant), Pierre Robin, cri-du-chat, prune belly. 65 media rows.
 
+## ⭐ Checked Dec 9 (early morning): tonight's claims verified against sources
+- New table `NB.srclinks` (top of `data/frequency.js`) holds every source URL. Rounds slides and "how common" rows have a `src` list that points at it. The app shows them as "Source: ..." links under the slide and next to the "how common" line; unsourced rows say "approximate, not yet sourced".
+- **Corrected** (CDC 2016-2020 national estimates, MedlinePlus Genetics, NIDDK):
+  - Trisomies: T18 1 in 5,000 → 3,300; T13 1 in 10-16k → 7,000.
+  - Syndromes: Turner 1 in 2,500 → 2,000; BWS → 10,500-13,700; PWS → 10-30k; achondroplasia → 15-40k; OI → 10-20k; CHARGE → 8,500-10k.
+  - Heart: TOF → 2,100; TGA → 3,300; coarctation → 1,700; AVSD → 1,700; truncus → 16,000; TAPVR 15,000 → 7,500; Ebstein → 13,000.
+  - Other: clubfoot 1 in 1,000 → 540; biliary atresia → 12,000; imperforate anus → anorectal category 1 in 2,200; 11β-hydroxylase 5% → 5-8%; infant hydrocele "1 year" → 12-18 months.
+  - TAPVR wording: "does not respond to PGE1" → "PGE1 cannot relieve the obstruction; emergency surgery". No source said it outright.
+- **Confirmed:**
+  - Heart and murmurs: hyperoxia 150/100 cutoffs; PPS murmur gone by about 6 months.
+  - Jaundice: direct bilirubin above 1.0 abnormal (NASPGHAN 2017); breast milk jaundice timing.
+  - Eyes: cataract surgery about 6 weeks unilateral / 6-8 bilateral; retinoblastoma median age about 18 months.
+  - Body and spine: umbilical hernia observe to 4-5 years, no strapping; simple dimple criteria; hair tuft → split cord, lipoma → lipomyelomeningocele.
+  - Skin and HSV: RICH/NICH/PICH, GLUT1-negative; scalp electrode as an HSV risk.
+  - Numbers: CMV 1 in 200; syphilis about 1 in 950; NAS about 7 per 1,000; CAH 1 in 15,000; Noonan, NF1, TSC, 22q, Hirschsprung, SMA, Pierre Robin, VACTERL.
+- **Still unsourced (`check`):** hypospadias, torsion, choanal atresia, duodenal atresia, TTN, RDS, PPHN and HIE rates, cataract and glaucoma rates, CHD-windows wording, the reflex ages.
+
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
 - Pulse-ox screen cutoffs (AAP 2020)

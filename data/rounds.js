@@ -18,6 +18,7 @@ NB.add("rounds", [
 
 {"id":"benign-skin","title":"Reassure: skin","big":"Benign rashes come and go in a well baby; vesicles, petechiae and early jaundice do not belong on this list.",
  "points":["Erythema toxicum (day 2-3, eosinophils) vs transient neonatal pustular melanosis (present at birth, neutrophils, leaves dark macules, more common in darker skin).","Milia, salmon patch (nevus simplex), dermal melanocytosis (document it so it is not mistaken for bruising), cutis marmorata, acrocyanosis.","Infantile hemangioma: absent or faint at birth, grows for months, then slowly involutes. Congenital hemangiomas are the exception: fully grown at birth; RICH shrinks fast in the first year, NICH never shrinks. Port-wine stain is present at birth and does not fade (V1 face: think Sturge-Weber).","Red flags on skin: vesicles (HSV until proven otherwise), petechiae, jaundice in the first 24 h, central cyanosis."],
+ "src":["ch-hopkins","hsv-electrode"],
  "refs":["f:etn","f:tnpm","f:milia","f:nevus-simplex","f:dermal-melanocytosis","f:cutis-marmorata","f:hemangioma","f:port-wine","f:vesicles"]},
 
 {"id":"benign-head","title":"Reassure: head, face and mouth","big":"Swellings sort by when they appear and whether they cross sutures.",
@@ -25,7 +26,7 @@ NB.add("rounds", [
  "refs":["f:caput","f:cephalohematoma-f","f:subgaleal-f","f:molding","f:subconj-hem","f:epstein","f:natal-teeth","f:preauricular","f:tongue-tie"]},
 
 {"id":"benign-body","title":"Reassure: chest, belly, genitals, limbs","big":"Maternal hormones and in-utero position explain most of the body variants.",
- "points":["Maternal estrogen: breast buds with milky discharge, swollen labia, white discharge and a small vaginal bleed.","Soft transient murmur in the first days (the ductus closing); umbilical hernia (most close by 4-5 years); hydrocele (most resolve by 1 year).","Hip click without a clunk, flexible positional foot deformities, postaxial polydactyly, isolated syndactyly.","Simple sacral dimple: under 5 mm, within 2.5 cm of the anus, midline, base visible. Anything else gets a spinal ultrasound."],
+ "points":["Maternal estrogen: breast buds with milky discharge, swollen labia, white discharge and a small vaginal bleed.","Soft transient murmur in the first days (the ductus closing); umbilical hernia (most close by 4-5 years); hydrocele (most resolve by 12-18 months).","Hip click without a clunk, flexible positional foot deformities, postaxial polydactyly, isolated syndactyly.","Simple sacral dimple: under 5 mm, within 2.5 cm of the anus, midline, base visible. Anything else gets a spinal ultrasound."],
  "tables":[
   {"title":"Low-back skin markers: what they point to","head":["Marker","Points to","Next"],"rows":[
    ["Simple dimple (all four rules met)","Nothing: a normal variant","Reassure, no imaging"],
@@ -39,6 +40,7 @@ NB.add("rounds", [
    ["Calcaneovalgus","Foot folded up against the shin, flexible","Packaging; resolves with stretching"],
    ["Clubfoot (talipes equinovarus)","Rigid: heel turned in and pointed down, forefoot in, can't be corrected","Ponseti casting soon after birth; check spine and hips"],
    ["Congenital vertical talus","Rigid rocker-bottom sole","Look for trisomy 18 and neuromuscular disease; orthopedics"]]}],
+ "src":["umb-aafp","umb-sr","dimple-rp","dysraphism-markers","hc-hernia2"],
  "refs":["f:breast-buds","f:female-estrogen","f:murmur-transient","f:umbilical-hernia","f:hydrocele-f","f:hip-click","f:positional-foot","f:polydactyly","f:simple-dimple","f:atypical-dimple","f:clubfoot-f","f:rocker-bottom"]},
 
 {"id":"cyanosis","title":"Blue baby: heart or lungs?","big":"Central cyanosis that does not fix with oxygen in a comfortably breathing baby is a ductal-dependent heart lesion until proven otherwise: start prostaglandin E1.",
@@ -59,9 +61,10 @@ NB.add("rounds", [
    ["Dark lungs (too little pulmonary blood flow)","Right-sided obstruction: tetralogy, pulmonary or tricuspid atresia, Ebstein"],
    ["Wet lungs (too much flow) and cyanotic","Mixing lesions: TGA, truncus, TAPVR"],
    ["Boot-shaped heart / egg on a string / snowman / wall-to-wall heart","Tetralogy / TGA / supracardiac TAPVR / Ebstein"],
-   ["Small heart with white, congested lungs in a very blue baby","Obstructed TAPVR: looks like lung disease and does not respond to PGE1; needs surgery"],
+   ["Small heart with white, congested lungs in a very blue baby","Obstructed TAPVR: looks like lung disease and PGE1 cannot relieve the obstruction; emergency surgery"],
    ["Left axis deviation in a cyanotic baby (newborns are normally right-axis)","Tricuspid atresia; a superior axis with a murmur suggests an AV canal defect"]]}],
- "star":"Hyperoxia-test cutoffs (150 / 100 mmHg) and the presentation windows are standard teaching values written from memory; check against a neonatal cardiology reference.",
+ "star":"Looked up Dec 9: the 150 / 100 mmHg cutoffs match published tables; 100-150 is a gray zone, and severe PPHN or lung disease can also fail to rise. Echo has mostly replaced this test.",
+ "src":["hyperoxia","utmb-cyan","tapvr-msd","tapvr-evelina"],
  "refs":["f:central-cyanosis","f:cchd-fail","f:weak-femorals","c:pphn","c:tga","c:hlhs","c:coarctation","c:tof","c:tapvr","c:ebstein"]},
 
 {"id":"murmurs","title":"Murmurs: innocent vs worrying, by age","big":"Timing tells you a lot: shunt murmurs grow as lung pressure falls, while stenosis murmurs are there from day one.",
@@ -71,6 +74,7 @@ NB.add("rounds", [
    ["Days to about 6 weeks","Peripheral pulmonic stenosis: soft systolic at the upper left sternal border, heard in both armpits and the back, gone by about 6 months","VSD (harsh holosystolic, lower left sternal border) appearing as lung pressure falls; PDA (continuous machinery murmur, preterm); heart failure signs"],
    ["Toddler to school age","Still's murmur (musical, vibratory, lower left sternal border, louder lying down); venous hum (continuous, at the neck, gone lying flat or turning the head)","Fixed split S2 (ASD), click (bicuspid aortic or pulmonic valve), diastolic murmur, louder standing (HCM)"]]}],
  "star":"Ages are typical windows, not cutoffs.",
+ "src":["pps-mgh"],
  "refs":["f:murmur-transient","f:murmur-pathologic","f:single-s2","c:vsd","c:pda","c:avsd","c:tof"]},
 
 {"id":"breathing","title":"Breathing trouble","big":"First decide where the problem is (nose and airway, lungs, or not the lungs at all), then match the lung causes to the story and the x-ray.",
@@ -100,7 +104,8 @@ NB.add("rounds", [
    ["The baby","Weight loss above 7-10%, few wet diapers, few or late yellow stools, sleepy at the breast","Gaining weight, plenty of diapers, looks well"],
    ["What you do","Fix the feeding: 8-12 feeds a day, lactation help, supplement if needed; treat bilirubin by the nomogram","Keep breastfeeding; usually nothing. If it lasts past 2 weeks, check a direct bilirubin (and thyroid, newborn screen) to rule out cholestasis"],
    ["Stop breastfeeding?","No","Usually no (a brief pause is rarely used and not needed for diagnosis)"]]}],
- "star":"Breast milk jaundice timing (onset about day 5-7, peak about 2 weeks, can last up to about 12 weeks) is standard teaching written from memory.",
+ "star":"Looked up Dec 9: StatPearls puts breast milk jaundice in the first or second week, lasting up to 8-12 weeks; CDC puts breastfeeding jaundice in the first week. NASPGHAN 2017: direct bilirubin above 1.0 mg/dL is abnormal.",
+ "src":["sp-bmj","cdc-bfj","naspghan","niddk-ba"],
  "refs":["f:jaundice-early","f:jaundice-physio","f:jaundice-prolonged","c:isoimmune","c:bf-jaundice","c:biliary-atresia","c:kernicterus","b:bili-screen"]},
 
 {"id":"gut","title":"Vomiting and the gut","big":"Bilious vomiting is malrotation with volvulus until proven otherwise: upper GI series now, surgery if confirmed.",
@@ -126,7 +131,8 @@ NB.add("rounds", [
    ["When","Usually present at birth","Usually found under age 2-3; bilateral cases younger"],
    ["Associated with","Rubella and other TORCH, galactosemia, trisomies, family history","RB1 mutation; bilateral or familial = germline (later risk of osteosarcoma and other cancers)"],
    ["Next","Ophthalmology urgently; a dense one-sided cataract needs surgery by about 6 weeks to prevent amblyopia; check TORCH, galactosemia","Exam under anesthesia, ultrasound or MRI (no CT: radiation), genetic testing, oncology"]]}],
- "star":"Cataract surgery timing (by about 6 weeks unilateral, 8 weeks bilateral) and retinoblastoma age ranges are typical teaching values; confirm with pediatric ophthalmology sources.",
+ "star":"Looked up Dec 9: cataract surgery around 6 weeks if one-sided and 6-8 weeks if both (sources range 4-8 weeks). Retinoblastoma median age is about 18 months in the US, younger when both eyes are involved.",
+ "src":["cataract-rev","rb-aafp","mp-rb"],
  "refs":["f:leukocoria","c:cataract","c:retinoblastoma","f:conjunctivitis","c:gc-conj","c:chlamydia-conj","f:big-cloudy-cornea","f:tearing"]},
 
 {"id":"gu-hips","title":"Genitals, hips and spine","big":"Ambiguous genitalia is an emergency: think CAH and check electrolytes and 17-hydroxyprogesterone.",
@@ -134,7 +140,7 @@ NB.add("rounds", [
  "tables":[
   {"title":"CAH: which enzyme?","head":["Enzyme","How common","46,XX girls at birth","46,XY boys","Salt and blood pressure","Key lab"],"rows":[
    ["21-hydroxylase","About 95% of CAH","Virilized (ambiguous genitalia)","Normal genitals; salt-wasting crisis day 7-14","Salt wasting: low sodium, high potassium, low BP (in the salt-wasting form)","High 17-hydroxyprogesterone (newborn screen)"],
-   ["11β-hydroxylase","About 5%","Virilized","Normal genitals","Hypertension, low potassium (11-deoxycorticosterone acts like aldosterone)","High 11-deoxycortisol"],
+   ["11β-hydroxylase","About 5-8%","Virilized","Normal genitals","Hypertension, low potassium (11-deoxycorticosterone acts like aldosterone)","High 11-deoxycortisol"],
    ["17α-hydroxylase","Rare","Normal at birth; no puberty","Undervirilized (can look female)","Hypertension, low potassium","Low sex steroids and cortisol"],
    ["3β-HSD","Rare","Mildly virilized","Undervirilized","Salt wasting","High DHEA"]]},
   {"title":"Scrotal swelling in a newborn","head":["","Hydrocele","Inguinal hernia","Neonatal torsion","Scrotal hematoma"],"rows":[
@@ -142,7 +148,8 @@ NB.add("rounds", [
    ["Light test","Glows (transilluminates)","Usually does not glow (bowel can, so don't rely on it alone)","Does not glow","Does not glow"],
    ["Size changes during the day?","Communicating ones do","Yes","No","No"],
    ["Next","Observe; most resolve by 12-18 months. Repair if it changes size or persists","Surgery soon (incarceration risk is highest in young and preterm infants)","Urgent ultrasound with Doppler and urology; protect the other side","Ultrasound to rule out torsion"]]}],
- "star":"Hydrocele resolution window and the CAH enzyme percentages are standard teaching values written from memory.",
+ "star":"Looked up Dec 9: hydroceles can be watched to 12-18 months (AAP); 21-hydroxylase is about 95% of CAH (StatPearls), 11β-hydroxylase about 5-8% (MedlinePlus).",
+ "src":["hc-hernia2","sp-cah","mp-11b","dimple-rp","dysraphism-markers"],
  "refs":["f:ambiguous","c:cah","f:hypospadias-f","f:undescended","f:scrotal-firm","f:hydrocele-f","f:inguinal-bulge","c:torsion","f:ortolani-barlow","c:ddh","f:open-ntd","c:ntd"]},
 
 {"id":"infection","title":"Infection in the first month","big":"A febrile or ill-appearing neonate gets cultures and antibiotics before you know the answer.",

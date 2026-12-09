@@ -66,6 +66,7 @@ a.chip:hover{text-decoration:underline}
 .rounds .rbig{font-size:18px;font-weight:600;border-left:4px solid var(--accent);padding:6px 12px;background:var(--chip);border-radius:6px}.rounds .rpts li{font-size:16px;line-height:1.5;margin:6px 0}.rdots{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}.rdots a{width:10px;height:10px;border-radius:50%;background:var(--line)}.rdots a.on{background:var(--accent)}.rchip .kdot{font-style:normal;font-size:11px}span.chip{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:12px;background:var(--chip);font-size:14px}
 .links li{margin:0 0 8px}.links .why{color:var(--muted);font-size:13.5px;display:block;margin-left:4px}
 .links{list-style:none;padding:0;margin:0}
+.srcl{font-size:13px;color:var(--muted,#666)} .srcl a{color:inherit;text-decoration:underline}
 .star{background:var(--chip);border-radius:8px;padding:6px 10px;font-size:14px;margin-top:10px}
 .onbaby .rgname{font-weight:600;font-size:14px;margin:8px 0 4px}
 .pn{display:flex;justify-content:space-between;gap:10px;margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
@@ -377,7 +378,9 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
   // ---------- how common + compare two conditions + nursery basic pages ----------
   var FQ = {}; (NB.freq || []).forEach(function (x) { FQ[x.c] = x; });
   var BANDS = { "common": "Common", "uncommon": "Uncommon", "rare": "Rare", "very-rare": "Very rare" };
-  function freqHtml(id) { var q = FQ[id]; return q ? '<p class="freq"><span class="fqband b-' + q.band + '">' + BANDS[q.band] + "</span> " + esc(q.n) + ' <span class="meta">⭐ approximate</span></p>' : ""; }
+  var SL = {}; (NB.srclinks || []).forEach(function (x) { SL[x.id] = x; });
+  function srcHtml(list) { if (!list || !list.length) return ""; return ' <span class="srcl">Source: ' + list.map(function (k) { var x = SL[k]; return x ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a>" : ""; }).filter(Boolean).join(" · ") + "</span>"; }
+  function freqHtml(id) { var q = FQ[id]; return q ? '<p class="freq"><span class="fqband b-' + q.band + '">' + BANDS[q.band] + "</span> " + esc(q.n) + (q.src ? srcHtml(q.src) : ' <span class="meta">⭐ approximate, not yet sourced</span>') + "</p>" : ""; }
   function condOptions(sel) {
     var cats = []; NB.conditions.forEach(function (c) { if (cats.indexOf(c.cat) < 0) cats.push(c.cat); });
     return cats.map(function (cat) { return '<optgroup label="' + esc(cat) + '">' + NB.conditions.filter(function (c) { return c.cat === cat; }).map(function (c) {
@@ -926,6 +929,7 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
           t.rows.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td>" + (i ? esc(c) : "<b>" + esc(c) + "</b>") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
       }).join("");
       if (s.star) body += '<p class="meta">⭐ ' + esc(s.star) + "</p>";
+      if (s.src) body += '<p class="meta">' + srcHtml(s.src) + "</p>";
     }
     var picIds = shown.filter(function (r) { return r.charAt(0) === "f"; }).map(function (r) { return r.slice(2); });
     if (s.pics === "all") shown.forEach(function (r) { if (r.charAt(0) === "c") (condFindings[r.slice(2)] || []).forEach(function (x) { if ((!reg || x.f.region === reg) && picIds.indexOf(x.f.id) < 0) picIds.push(x.f.id); }); });
