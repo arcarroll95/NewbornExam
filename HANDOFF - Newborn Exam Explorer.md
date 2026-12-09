@@ -174,6 +174,14 @@ Every row of findings (170), conditions (130), nursery (19), Ballard, reflexes a
 - **Live:** GitHub Pages is on (main, root) at https://arcarroll95.github.io/NewbornExam/. Added `.nojekyll`: without it Jekyll drops `data/_core.js` (underscore files) and the app breaks.
 - **Rounds tab** (`#rounds`, `#rounds-<n>`): the presentation walkthrough, 17 slides in `data/rounds.js` (`NB.add("rounds", …)`: id, title, big = one-line takeaway, points, refs = `f:`/`c:`/`b:` chips). Each slide lights its refs' regions on the baby; chips are coloured by kind, hover = next step (findings) or workup (conditions), click = full row, Back returns. ← → step slides on this tab. Order: intro, first-day normals, reassure (skin, head/face/mouth, body), cyanosis/heart, breathing, jaundice, gut, brain, eyes, GU/hips/spine, infection, glucose/IDM/screen, syndromes, nursery basics, and an auto-built **act-now list** (every `emergency` finding by region). The last slide links to Practice → Quick rounds. Slide numbers were checked against the rows they summarize.
 
+
+### Added Dec 8 (late night), owner feedback on Rounds
+- **Compare view** `#cmp-<a>~<b>`: two conditions side by side (how common, who, mechanism, test, management), then every exam region either touches with each one's findings; ★ = shared sign. Two dropdowns + swap; pictures per side. Condition pages have a **Compare to** box (dropdown + the top 4 sign-sharing conditions). Syndromes slide has quick compare links (`compare` field) and shows every picture tied to its conditions (`pics:"all"`).
+- **How common** (`data/frequency.js`, table `freq`: c, n, band common/uncommon/rare/very-rare) on condition pages and in Compare. ~100 conditions; ⭐ approximate, from memory.
+- **Nursery basics pages** `#b-<id>`: the `b:` chips on Rounds now open a page (answer, why, sources, practice cards). Fixed the dead links on the infection, glucose and nursery slides.
+- Rounds slides support `tables` (title/head/rows), `star`, `compare`, `pics`. New tables: breastfeeding vs breast milk jaundice; red reflex workup + cataract vs retinoblastoma; CAH enzymes; scrotal swelling (hydrocele, hernia, torsion, hematoma).
+- New diagrams: `art/jaundice-curves.svg` (schematic curves, not a nomogram), `art/bilirubin-split.svg` (unconjugated vs conjugated → causes). New source `naspghan-chole`.
+
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
 - Pulse-ox screen cutoffs (AAP 2020)

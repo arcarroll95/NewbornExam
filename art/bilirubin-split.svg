@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14">
+  <title>Jaundice workup: split total bilirubin into unconjugated (indirect) and conjugated (direct), then follow the arrows to the causes</title>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
+  <rect width="900" height="520" fill="#fff"/>
+  <rect x="330" y="14" width="240" height="46" rx="10" fill="#f2efe9" stroke="#888"/>
+  <text x="450" y="35" text-anchor="middle" font-weight="700">Jaundiced baby</text>
+  <text x="450" y="52" text-anchor="middle" font-size="12">total + direct (fractionated) bilirubin</text>
+  <line x1="400" y1="60" x2="230" y2="100" stroke="#555" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="500" y1="60" x2="680" y2="100" stroke="#555" stroke-width="2" marker-end="url(#ar)"/>
+  <!-- unconjugated -->
+  <rect x="40" y="102" width="380" height="56" rx="10" fill="#fff4dc" stroke="#c89b2a"/>
+  <text x="230" y="125" text-anchor="middle" font-weight="700">Unconjugated (indirect) high</text>
+  <text x="230" y="144" text-anchor="middle" font-size="12">the usual newborn kind; risk = kernicterus</text>
+  <g font-size="13">
+    <line x1="120" y1="158" x2="80" y2="190" stroke="#555" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="230" y1="158" x2="230" y2="190" stroke="#555" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="340" y1="158" x2="380" y2="190" stroke="#555" stroke-width="1.5" marker-end="url(#ar)"/>
+    <rect x="20" y="192" width="125" height="200" rx="8" fill="#fde7e4" stroke="#d99"/>
+    <text x="82" y="212" text-anchor="middle" font-weight="700">Too much made</text>
+    <text x="30" y="236">Coombs +:</text><text x="30" y="252">ABO, Rh</text>
+    <text x="30" y="276">Coombs −:</text><text x="30" y="292">G6PD,</text><text x="30" y="308">spherocytosis</text>
+    <text x="30" y="332">Blood to break</text><text x="30" y="348">down: cephalo-</text><text x="30" y="364">hematoma, bruising,</text><text x="30" y="380">polycythemia</text>
+    <rect x="160" y="192" width="140" height="200" rx="8" fill="#eef3fa" stroke="#9ab"/>
+    <text x="230" y="212" text-anchor="middle" font-weight="700">Too little cleared</text>
+    <text x="170" y="236">Physiologic (immature</text><text x="170" y="252">liver enzyme, UGT)</text>
+    <text x="170" y="276">Prematurity</text>
+    <text x="170" y="300">Hypothyroidism</text>
+    <text x="170" y="324">Gilbert,</text><text x="170" y="340">Crigler-Najjar</text>
+    <rect x="315" y="192" width="125" height="200" rx="8" fill="#f1ecf7" stroke="#a9c"/>
+    <text x="377" y="212" text-anchor="middle" font-weight="700">Too much</text><text x="377" y="228" text-anchor="middle" font-weight="700">reabsorbed</text>
+    <text x="325" y="252">Breastfeeding</text><text x="325" y="268">(low intake)</text>
+    <text x="325" y="292">Breast milk</text><text x="325" y="308">jaundice</text>
+    <text x="325" y="332">Bowel</text><text x="325" y="348">obstruction,</text><text x="325" y="364">slow stooling</text>
+  </g>
+  <!-- conjugated -->
+  <rect x="480" y="102" width="400" height="56" rx="10" fill="#fde7e4" stroke="#b3261e"/>
+  <text x="680" y="125" text-anchor="middle" font-weight="700" fill="#b3261e">Conjugated (direct) above 1.0 mg/dL</text>
+  <text x="680" y="144" text-anchor="middle" font-size="12">never normal at any age: cholestasis workup now</text>
+  <g font-size="13">
+    <line x1="560" y1="158" x2="560" y2="190" stroke="#555" stroke-width="1.5" marker-end="url(#ar)"/>
+    <line x1="800" y1="158" x2="800" y2="190" stroke="#555" stroke-width="1.5" marker-end="url(#ar)"/>
+    <rect x="465" y="192" width="200" height="200" rx="8" fill="#fff" stroke="#b3261e"/>
+    <text x="565" y="212" text-anchor="middle" font-weight="700">Blocked ducts</text>
+    <text x="475" y="236" font-weight="700" fill="#b3261e">Biliary atresia</text><text x="475" y="252">pale stools, dark urine;</text><text x="475" y="268">Kasai before ~60 days</text>
+    <text x="475" y="292">Choledochal cyst</text>
+    <text x="475" y="316">Alagille (few ducts,</text><text x="475" y="332">butterfly vertebrae,</text><text x="475" y="348">heart murmur)</text>
+    <rect x="690" y="192" width="200" height="200" rx="8" fill="#fff" stroke="#b3261e"/>
+    <text x="790" y="212" text-anchor="middle" font-weight="700">Sick liver</text>
+    <text x="700" y="236">Infection: sepsis, UTI,</text><text x="700" y="252">TORCH</text>
+    <text x="700" y="276">Metabolic: galactosemia,</text><text x="700" y="292">alpha-1 antitrypsin, CF,</text><text x="700" y="308">hypothyroid</text>
+    <text x="700" y="332">Long IV nutrition (TPN)</text>
+    <text x="700" y="356">Neonatal hepatitis</text>
+  </g>
+  <text x="450" y="420" text-anchor="middle" font-size="13" fill="#333">First tests for high unconjugated: blood type + direct Coombs, CBC with smear, reticulocytes, consider G6PD.</text>
+  <text x="450" y="440" text-anchor="middle" font-size="13" fill="#333">First tests for high conjugated: liver panel, ultrasound (gallbladder, triangular cord), urine culture, newborn screen and thyroid, then HIDA or cholangiogram.</text>
+  <text x="450" y="470" text-anchor="middle" font-size="12" fill="#666">Original diagram (Newborn Exam Explorer). Based on AAP 2022 hyperbilirubinemia guideline and NASPGHAN neonatal cholestasis guidance.</text>
+</svg>

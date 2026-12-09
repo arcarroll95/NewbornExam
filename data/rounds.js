@@ -93,6 +93,14 @@ NB.add("rounds", [
 
 {"id":"jaundice","title":"Jaundice","big":"Jaundice in the first 24 h is never physiologic, and direct (conjugated) hyperbilirubinemia at any age is never normal.",
  "points":["Physiologic jaundice peaks around day 3-5. Under 24 h: hemolysis until proven otherwise (blood type, direct Coombs, smear, reticulocytes; think G6PD).","Breastfeeding jaundice (first week, too little intake: fix the feeding) vs breast milk jaundice (after the first week, well baby, can last weeks).","Plot total bilirubin on the hour-specific nomogram to decide on phototherapy or exchange.","Prolonged jaundice, pale stools, dark urine: fractionated bilirubin; direct above 1.0 mg/dL is abnormal. Biliary atresia needs a Kasai before about 60 days.","Untreated severe hyperbilirubinemia: kernicterus (arching, high-pitched cry, later hearing loss and choreoathetosis)."],
+ "tables":[{"title":"Breastfeeding jaundice vs breast milk jaundice","head":["","Breastfeeding jaundice (not enough milk)","Breast milk jaundice (the milk itself)"],"rows":[
+   ["One-line hook","A feeding problem: the baby isn't getting enough","A well, thriving baby: something in the milk"],
+   ["When","First week (day 2-5), overlapping physiologic jaundice","Starts after the first week (around day 5-7), peaks at about 2 weeks, can last 6-12 weeks"],
+   ["Why","Low intake → few stools → bilirubin in the gut gets reabsorbed (enterohepatic circulation); can add dehydration","Factors in some mothers' milk increase bilirubin reabsorption from the gut; intake is normal"],
+   ["The baby","Weight loss above 7-10%, few wet diapers, few or late yellow stools, sleepy at the breast","Gaining weight, plenty of diapers, looks well"],
+   ["What you do","Fix the feeding: 8-12 feeds a day, lactation help, supplement if needed; treat bilirubin by the nomogram","Keep breastfeeding; usually nothing. If it lasts past 2 weeks, check a direct bilirubin (and thyroid, newborn screen) to rule out cholestasis"],
+   ["Stop breastfeeding?","No","Usually no (a brief pause is rarely used and not needed for diagnosis)"]]}],
+ "star":"Breast milk jaundice timing (onset about day 5-7, peak about 2 weeks, can last up to about 12 weeks) is standard teaching written from memory.",
  "refs":["f:jaundice-early","f:jaundice-physio","f:jaundice-prolonged","c:isoimmune","c:bf-jaundice","c:biliary-atresia","c:kernicterus","b:bili-screen"]},
 
 {"id":"gut","title":"Vomiting and the gut","big":"Bilious vomiting is malrotation with volvulus until proven otherwise: upper GI series now, surgery if confirmed.",
@@ -105,11 +113,37 @@ NB.add("rounds", [
 
 {"id":"eyes","title":"Eyes","big":"An absent or white red reflex is an urgent ophthalmology referral: cataract or retinoblastoma.",
  "points":["Red reflex in every newborn exam: white (leukocoria) or asymmetric needs ophthalmology now.","Conjunctivitis by timing: chemical in the first day, gonococcal day 2-5 (IV or IM ceftriaxone), chlamydial day 5-14 (oral erythromycin or azithromycin; watch for pyloric stenosis).","Big, cloudy cornea with tearing and light sensitivity: congenital glaucoma (surgery).","Tearing and crusting with a white eye: nasolacrimal duct obstruction; massage, most resolve by 1 year."],
+ "tables":[
+  {"title":"Red reflex workup","head":["What you see (ophthalmoscope, dim room, both eyes at once)","Next"],"rows":[
+   ["Equal, bright red-orange in both eyes (can look paler or gray in darker-pigmented babies, but equal)","Normal"],
+   ["Dark spot or dull patch in the reflex","Opacity in the front of the eye (cataract most often): ophthalmology urgently"],
+   ["White (leukocoria) or yellow","Retinoblastoma until proven otherwise; also cataract, retinal detachment, persistent fetal vasculature, ROP, coloboma: ophthalmology the same week"],
+   ["Absent, or clearly different between the eyes","Ophthalmology urgently (also unequal focusing or strabismus)"],
+   ["Parent says the pupil looks white in flash photos","Take it seriously: same-week ophthalmology"]]},
+  {"title":"Cataract vs retinoblastoma","head":["","Congenital cataract","Retinoblastoma"],"rows":[
+   ["Where","The lens (front of the eye)","The retina (back of the eye)"],
+   ["Reflex","Dull, dark spots, or absent; opacity often visible with a penlight","White pupil, sometimes only at certain angles; may present with a squint"],
+   ["When","Usually present at birth","Usually found under age 2-3; bilateral cases younger"],
+   ["Associated with","Rubella and other TORCH, galactosemia, trisomies, family history","RB1 mutation; bilateral or familial = germline (later risk of osteosarcoma and other cancers)"],
+   ["Next","Ophthalmology urgently; a dense one-sided cataract needs surgery by about 6 weeks to prevent amblyopia; check TORCH, galactosemia","Exam under anesthesia, ultrasound or MRI (no CT: radiation), genetic testing, oncology"]]}],
+ "star":"Cataract surgery timing (by about 6 weeks unilateral, 8 weeks bilateral) and retinoblastoma age ranges are typical teaching values; confirm with pediatric ophthalmology sources.",
  "refs":["f:leukocoria","c:cataract","c:retinoblastoma","f:conjunctivitis","c:gc-conj","c:chlamydia-conj","f:big-cloudy-cornea","f:tearing"]},
 
 {"id":"gu-hips","title":"Genitals, hips and spine","big":"Ambiguous genitalia is an emergency: think CAH and check electrolytes and 17-hydroxyprogesterone.",
  "points":["CAH (21-hydroxylase): virilized 46,XX girls at birth; salt-wasting boys look normal and crash at day 7-14 (low sodium, high potassium, shock).","Hypospadias: no circumcision (the foreskin may be needed for repair). Undescended testis: refer by 6 months, orchiopexy by about 18 months.","Firm, painless, discolored scrotal mass: neonatal torsion, urgent urology.","DDH: Ortolani (reduces, clunk) and Barlow (dislocates). Ultrasound at 6 weeks for breech or family history even with a normal exam; Pavlik harness.","Open neural tube defect: cover with sterile saline dressing, prone, neurosurgery. Folate prevents it."],
- "refs":["f:ambiguous","c:cah","f:hypospadias-f","f:undescended","f:scrotal-firm","f:ortolani-barlow","c:ddh","f:open-ntd","c:ntd"]},
+ "tables":[
+  {"title":"CAH: which enzyme?","head":["Enzyme","How common","46,XX girls at birth","46,XY boys","Salt and blood pressure","Key lab"],"rows":[
+   ["21-hydroxylase","About 95% of CAH","Virilized (ambiguous genitalia)","Normal genitals; salt-wasting crisis day 7-14","Salt wasting: low sodium, high potassium, low BP (in the salt-wasting form)","High 17-hydroxyprogesterone (newborn screen)"],
+   ["11β-hydroxylase","About 5%","Virilized","Normal genitals","Hypertension, low potassium (11-deoxycorticosterone acts like aldosterone)","High 11-deoxycortisol"],
+   ["17α-hydroxylase","Rare","Normal at birth; no puberty","Undervirilized (can look female)","Hypertension, low potassium","Low sex steroids and cortisol"],
+   ["3β-HSD","Rare","Mildly virilized","Undervirilized","Salt wasting","High DHEA"]]},
+  {"title":"Scrotal swelling in a newborn","head":["","Hydrocele","Inguinal hernia","Neonatal torsion","Scrotal hematoma"],"rows":[
+   ["Feel","Soft, smooth, around the testis","Bulge from the groin that grows with crying and pushes back in; can't get above it","Firm, hard, painless testis; scrotum dark or bluish","Bruised, tender scrotum, often after breech birth"],
+   ["Light test","Glows (transilluminates)","Usually does not glow (bowel can, so don't rely on it alone)","Does not glow","Does not glow"],
+   ["Size changes during the day?","Communicating ones do","Yes","No","No"],
+   ["Next","Observe; most resolve by 12-18 months. Repair if it changes size or persists","Surgery soon (incarceration risk is highest in young and preterm infants)","Urgent ultrasound with Doppler and urology; protect the other side","Ultrasound to rule out torsion"]]}],
+ "star":"Hydrocele resolution window and the CAH enzyme percentages are standard teaching values written from memory.",
+ "refs":["f:ambiguous","c:cah","f:hypospadias-f","f:undescended","f:scrotal-firm","f:hydrocele-f","f:inguinal-bulge","c:torsion","f:ortolani-barlow","c:ddh","f:open-ntd","c:ntd"]},
 
 {"id":"infection","title":"Infection in the first month","big":"A febrile or ill-appearing neonate gets cultures and antibiotics before you know the answer.",
  "points":["Early-onset sepsis (first 72 h): GBS and E. coli; ampicillin plus gentamicin. GBS-positive mothers get penicillin at least 4 h before delivery.","Fever in the first month: blood, urine and CSF cultures, empiric antibiotics; add acyclovir if HSV is possible.","Neonatal HSV shows up day 5-21; most mothers have no known history. Skin, eye and mouth vs CNS vs disseminated: all get IV acyclovir.","TORCH sorting: periventricular calcifications = CMV; diffuse calcifications with hydrocephalus = toxo; cataracts, PDA and deafness = rubella; snuffles and rash on palms and soles = syphilis.","See the Practice tab's infectious disease deck for how this grows into febrile infant, otitis, strep and Kawasaki."],
@@ -121,7 +155,9 @@ NB.add("rounds", [
 
 {"id":"syndromes","title":"Syndromes in 60 seconds","big":"One odd finding is often a variant; three together is a syndrome. Look for the pattern and the heart.",
  "points":["Trisomy 21: hypotonia, upslanting fissures, single crease, duodenal atresia, AV canal defect.","Trisomy 18: clenched hands with overlapping fingers, rocker-bottom feet. Trisomy 13: midline defects (cleft lip and palate, holoprosencephaly), polydactyly, scalp defects.","Turner: neck webbing, lymphedema of hands and feet, coarctation. DiGeorge: conotruncal heart defects, low calcium, thymic hypoplasia.","VACTERL and CHARGE are association patterns; Potter sequence (flat face, limb deformities) means no amniotic fluid, so the lungs are hypoplastic."],
- "refs":["c:t21","c:t18","c:t13","c:turner","c:digeorge","c:vacterl","c:charge","c:potter","c:bws","c:fas"]},
+ "pics":"all",
+ "compare":[["vacterl","charge"],["t18","t13"],["t21","hypothyroid"],["turner","noonan"],["digeorge","charge"],["potter","arthrogryposis"],["bws","hypothyroid"],["fas","digeorge"]],
+ "refs":["c:t21","c:t18","c:t13","c:turner","c:noonan","c:digeorge","c:vacterl","c:charge","c:potter","c:bws","c:fas"]},
 
 {"id":"nursery","title":"Nursery basics before discharge","big":"Every baby: vitamin K, eye prophylaxis, hep B, and four screens before going home.",
  "points":["Vitamin K IM (prevents vitamin K deficiency bleeding), erythromycin eye ointment (gonococcal), hepatitis B vaccine (plus HBIG if the mother is positive).","Screens: metabolic newborn screen, hearing, pulse-ox for critical heart disease, bilirubin risk.","RSV protection: maternal vaccine in pregnancy or an infant monoclonal antibody in season.","Safe sleep on the back, car seat, and a follow-up visit within 48 h of an early discharge."],
@@ -130,4 +166,8 @@ NB.add("rounds", [
 {"id":"act-now","title":"The act-now list","big":"Every emergency finding in the tables, by exam region. If you remember one slide, remember this one.","auto":"emergencies",
  "points":["Each one needs action before the next routine step. Click any to see what to do first."],
  "refs":[]}
+]);
+
+NB.add("sources", [
+{"id":"naspghan-chole","ref":"Fawaz R et al. Guideline for the evaluation of cholestatic jaundice in infants: joint recommendations of NASPGHAN and ESPGHAN. J Pediatr Gastroenterol Nutr 2017;64:154-168."}
 ]);
