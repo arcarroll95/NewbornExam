@@ -221,6 +221,7 @@ Every row of findings (170), conditions (130), nursery (19), Ballard, reflexes a
   - Saving is per browser and per site address: localhost and the live site keep separate progress.
 - All tables: a "← Back to the app" link. The 25 infection-deck conditions with no exam finding now count as information, not as red "problems".
 - A POLISH CSS block at the end of both `<style>`s: segmented tabs, a search icon, soft card shadows, rounded tables, hover states.
+- Practice → 💾 Backup: **Save progress file** downloads `newborn-progress-<date>.json` (format `nbx-progress/1`: grades, comments, round in progress). **Load progress file** merges it back in: the newer grade per card wins, and the file's round is taken if it is newer. This carries progress across browsers, links and computers. Card ids must stay stable across data updates.
 
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:

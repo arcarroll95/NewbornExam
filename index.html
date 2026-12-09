@@ -209,6 +209,7 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
 .dbar{display:flex;height:5px;border-radius:3px;overflow:hidden;background:var(--chip);margin-top:4px}.dbar span{display:block;height:100%}
 .dbar .s-got{background:var(--normal)}.dbar .s-part{background:var(--abnormal)}.dbar .s-miss{background:var(--emergency)}
 .resume{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-radius:12px;padding:12px 14px;margin:12px 0}
+.backup{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}.backup>div:first-child{flex:1;min-width:240px}
 .resume b{font-size:15px}.resume .meta{flex:1;min-width:200px}
 .lastg{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-left:6px}
 .pq{font-size:23px;line-height:1.35;letter-spacing:-.01em}
@@ -786,6 +787,38 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
   }
   var GLAB = { got: "Got it", part: "Partly", miss: "Missed" };
   function startRound(keys) { P.deck = keys; P.i = 0; P.got = {}; P.revealed = false; P.answer = ""; P.runName = (DK[P.opts.deck] || {}).name || ""; saveRound(); showCard(); }
+  // ---- progress backup file: grades + comments + round in progress, so nothing depends on one browser ----
+  var BK = "nbx-lastbackup";
+  function lastBackup() { try { var t = localStorage.getItem(BK); return t ? new Date(+t).toLocaleString() : ""; } catch (e) { return ""; } }
+  function download(name, obj) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function exportProgress() {
+    download("newborn-progress-" + new Date().toISOString().slice(0, 16).replace(":", "") + ".json",
+      { format: "nbx-progress/1", saved: new Date().toISOString(), grades: loadJ(STORE), feedback: loadJ(FB), round: loadJ(ROUND) });
+    try { localStorage.setItem(BK, String(Date.now())); } catch (e) {}
+    showPracticeHome();
+  }
+  function importProgress(file) {
+    var r = new FileReader();
+    r.onload = function () {
+      var d; try { d = JSON.parse(r.result); } catch (e) { return alert("That file couldn't be read as a progress file."); }
+      if (!d || d.format !== "nbx-progress/1") return alert("That isn't a Newborn Exam progress file (look for newborn-progress-....json).");
+      var newer = function (cur, inc) { var n = 0; for (var k in inc || {}) if (!cur[k] || (inc[k].t || 0) > (cur[k].t || 0)) { cur[k] = inc[k]; n++; } return n; };
+      var g = loadJ(STORE), f = loadJ(FB), ng = newer(g, d.grades), nf = newer(f, d.feedback); saveJ(STORE, g); saveJ(FB, f);
+      var run = d.round && d.round.run, took = false;
+      if (run && run.deck && (!P.deck || P.i >= P.deck.length || (run.t || 0) > (P.runT || 0))) {
+        P.deck = run.deck.filter(function (k) { return PC[k]; }); P.i = Math.min(run.i || 0, P.deck.length); P.got = run.got || {}; P.answer = run.answer || ""; P.revealed = !!run.revealed; P.runName = run.name || ""; P.runT = run.t;
+        if (d.round.opts) for (var k in d.round.opts) P.opts[k] = d.round.opts[k];
+        saveRound(); took = true;
+      }
+      alert("Loaded: " + ng + " grade(s), " + nf + " comment(s)" + (took ? ", and your round in progress" : "") + ".");
+      showPracticeHome();
+    };
+    r.readAsText(file);
+  }
   function saveForClaude() {
     var hist = loadJ(STORE), fb = loadJ(FB);
     var out = { format: "nbx-practice-feedback/1", saved: new Date().toISOString(), cards: PCARDS.filter(function (c) { return hist[c.id] || fb[c.id]; }).map(function (c) {
@@ -820,7 +853,10 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
       (misses.length ? '<button type="button" id="pmiss">Review my misses here (' + misses.length + ")</button>" : "") +
       (graded || commented ? '<button type="button" id="psave">Save for Claude (' + commented + " commented, " + graded + " graded)</button>" : "") +
       (graded ? '<button type="button" id="pclear">Clear my grades</button>' : "") + "</div>" +
-      '<p class="meta">Keys: Ctrl+Enter reveals · 1 Got it · 2 Partly · 3 Missed. Grades and comments are saved in this browser only, shared across decks.</p>';
+      '<div class="backup"><div><b>💾 Backup</b><div class="meta">Progress saves itself in this browser. To keep it safe (or move it to another computer or link), download a progress file now and then; load it back any time. Loading merges: nothing you have here is lost.</div></div>' +
+      '<div class="btools" style="margin:0"><button type="button" id="pexport">⬇ Save progress file</button><button type="button" id="pimport">⬆ Load progress file</button><input type="file" id="pfile" accept=".json,application/json" hidden></div>' +
+      (lastBackup() ? '<div class="meta" style="width:100%">Last saved to a file: ' + esc(lastBackup()) + "</div>" : "") + "</div>" +
+      '<p class="meta">Keys: Ctrl+Enter reveals · 1 Got it · 2 Partly · 3 Missed. Grades and comments are shared across decks.</p>';
     if (d.groupBy === "age") h += '<h3>Bugs and empiric treatment by age</h3><table class="simple"><thead><tr><th>Age</th><th>Main infections</th><th>Empiric anchor</th></tr></thead><tbody>' +
       (NB.idAges || []).map(function (a) { return "<tr><td><b>" + esc(a.name) + "</b></td><td>" + esc(a.bugs) + "</td><td>" + esc(a.empiric) + "</td></tr>"; }).join("") + "</tbody></table>";
     else h += "<details><summary>See all nursery basics</summary>" + (NB.nursery || []).map(function (b) {
@@ -839,6 +875,10 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
     if ((b = document.getElementById("presume"))) b.onclick = showCard;
     if ((b = document.getElementById("pmiss"))) b.onclick = function () { startRound(P.opts.shuffle ? shuffle(misses.slice()) : misses.slice()); };
     if ((b = document.getElementById("psave"))) b.onclick = saveForClaude;
+    document.getElementById("pexport").onclick = exportProgress;
+    var fi = document.getElementById("pfile");
+    document.getElementById("pimport").onclick = function () { fi.click(); };
+    fi.onchange = function () { if (fi.files[0]) importProgress(fi.files[0]); };
     if ((b = document.getElementById("pclear"))) b.onclick = function () { if (confirm("Clear your saved grades in this browser (all decks)? Your comments are kept.")) { saveJ(STORE, {}); showPracticeHome(); } };
   }
 
