@@ -212,6 +212,16 @@ Every row of findings (170), conditions (130), nursery (19), Ballard, reflexes a
   - Rate rows: Potter, IDM, rubella, both conjunctivitis rows, omphalitis, isoimmune, kernicterus, polycythemia, NAIT, subgaleal, Erb, Klumpke, HIE, hypoglycemia, PPHN, laryngomalacia, PDA, meconium ileus, hydronephrosis, MCDK, bladder exstrophy, ROP, thyroglossal.
   - Wording only: FGR (SGA = 10% is true by definition).
 
+## Changed Dec 9 (morning): polish and saving
+- Left column: `html,body{overflow-x:hidden}` was silently breaking `position:sticky`. It is now `overflow-x:clip`, and the column sits under the real header height (JS sets `--hh`) and scrolls inside, so all side pictures can be reached.
+- Practice: the round in progress (deck, card number, this round's grades, typed answer) is saved to localStorage `nbx-round-v1` and restored on load ("Pick up where you left off").
+  - Deck cards show a ✓ / ~ / ✗ bar from saved grades.
+  - New option "Only cards I haven't done yet"; sections show done/total.
+  - Each card shows "Last time: …".
+  - Saving is per browser and per site address: localhost and the live site keep separate progress.
+- All tables: a "← Back to the app" link. The 25 infection-deck conditions with no exam finding now count as information, not as red "problems".
+- A POLISH CSS block at the end of both `<style>`s: segmented tabs, a search icon, soft card shadows, rounded tables, hover states.
+
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
 - Pulse-ox screen cutoffs (AAP 2020)

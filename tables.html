@@ -46,11 +46,31 @@ a.chip:hover{text-decoration:underline}
 .cond:target,tr:target{background:var(--chip)}
 .legend{font-size:13px;color:var(--muted)}
 @media (max-width:640px){.grid{grid-template-columns:1fr}}
+/* POLISH (Dec 9): match the app */
+:root{--radius:14px;--shadow:0 1px 2px rgba(20,20,30,.05),0 4px 16px rgba(20,20,30,.06)}
+body{font-family:Inter,"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+header{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);box-shadow:0 1px 0 var(--line);border-bottom:none;padding:10px 20px;gap:12px 16px}
+header h1{font-size:17px;font-weight:700;margin:0}
+a.back{font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}a.back:hover{border-color:var(--accent)}
+.tabs{display:inline-flex;gap:2px;background:var(--chip);padding:3px;border-radius:11px}
+.tabs button{border:none;background:transparent;color:var(--muted);font-weight:500;padding:5px 12px;border-radius:8px}.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+input[type=search]{border-radius:10px;padding:8px 12px}input[type=search]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+main{padding:20px}
+section.region,section.cat,.checks{border-radius:var(--radius);box-shadow:var(--shadow)}
+section.region,section.cat{padding:18px 22px}
+.checks{color:var(--muted)}.checks b{color:var(--ink)}.checks .ok{color:var(--normal);font-weight:600}
+details.inl{display:inline}details.inl[open]{display:block;margin-top:6px}details.inl summary{display:inline;cursor:pointer;color:var(--accent)}details.inl summary.bad{color:var(--emergency);font-weight:700}
+.tablewrap{border:1px solid var(--line);border-radius:10px}table th,table td{padding:8px 10px}tbody tr:hover td{background:color-mix(in srgb,var(--chip) 55%,transparent)}
+nav.toc a{border-radius:999px;padding:4px 11px;transition:background .15s}nav.toc a:hover{background:color-mix(in srgb,var(--accent) 14%,var(--chip))}
+a.chip{border-radius:999px;padding:3px 10px}
+:target{scroll-margin-top:90px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Newborn Exam Tables</h1>
+  <a class="back" href="index.html">← Back to the app</a>
+  <h1>All tables</h1>
   <div class="tabs"><button data-view="exam" class="on">Head-to-toe exam</button> <button data-view="conds">Conditions</button> <button data-view="srcs">Sources</button></div>
   <input type="search" id="q" placeholder="Filter (e.g. jaundice, CHARGE, femoral)">
 </header>
@@ -82,7 +102,7 @@ a.chip:hover{text-decoration:underline}
   NB.findings.forEach(function (f) { f.links.forEach(function (l) { (condFindings[l.c] = condFindings[l.c] || []).push({ f: f, why: l.why }); }); });
 
   // ---- data checks ----
-  var errs = [];
+  var errs = [], offBaby = [];   // offBaby: conditions taught in the infection deck that no exam finding points to (fine, not an error)
   ["regions","findings","conditions","sources"].forEach(function (t) { var seen = {}; NB[t].forEach(function (r) { if (seen[r.id]) errs.push("duplicate " + t + " id " + r.id); seen[r.id] = 1; }); });
   NB.findings.forEach(function (f) {
     if (!R[f.region]) errs.push("finding " + f.id + ": unknown region " + f.region);
@@ -91,12 +111,13 @@ a.chip:hover{text-decoration:underline}
   });
   NB.conditions.forEach(function (c) {
     (c.src || []).forEach(function (s) { if (!S[s]) errs.push("condition " + c.id + ": unknown source " + s); });
-    if (!condFindings[c.id]) errs.push("condition " + c.id + ": no finding links to it");
+    if (!condFindings[c.id]) offBaby.push(c.name);
   });
   var nLinks = NB.findings.reduce(function (n, f) { return n + f.links.length; }, 0);
   var ck = document.getElementById("checks");
-  ck.innerHTML = "<b>" + regions.length + "</b> exam regions · <b>" + NB.findings.length + "</b> findings · <b>" + NB.conditions.length + "</b> conditions · <b>" + nLinks + "</b> finding-condition links · data checks: " +
-    (errs.length ? "<b>" + errs.length + " problem(s)</b><br>" + errs.map(esc).join("<br>") : "<b>all links resolve</b>");
+  ck.innerHTML = "<b>" + regions.length + "</b> exam regions · <b>" + NB.findings.length + "</b> findings · <b>" + NB.conditions.length + "</b> conditions · <b>" + nLinks + "</b> finding-condition links" +
+    (offBaby.length ? ' · <details class="inl"><summary>' + offBaby.length + " conditions not tied to an exam finding</summary>" + offBaby.map(esc).join(", ") + "</details>" : "") +
+    (errs.length ? '<details class="inl" open><summary class="bad">' + errs.length + " data problem(s)</summary>" + errs.map(esc).join("<br>") + "</details>" : ' · <span class="ok">all links resolve ✓</span>');
   if (errs.length) ck.className = "checks bad";
 
   // ---- exam view ----
@@ -130,7 +151,7 @@ a.chip:hover{text-decoration:underline}
         '</div><div class="lab">Look-alike</div><div>' + esc(c.mimic) + "</div>" +
         (c.star ? '<div class="lab">⭐ Check</div><div>' + esc(c.star) + "</div>" : "") +
         '<div class="lab">On the baby</div><div class="across">' +
-        fl.map(function (x) { return '<a class="chip" href="#f-' + x.f.id + '">' + esc(R[x.f.region].name.split(",")[0]) + ": " + esc(x.f.name) + "</a>"; }).join("") +
+        (fl.length ? fl.map(function (x) { return '<a class="chip" href="#f-' + x.f.id + '">' + esc(R[x.f.region].name.split(",")[0]) + ": " + esc(x.f.name) + "</a>"; }).join("") : '<span class="meta">Not tied to an exam finding (taught in the infection deck)</span>') +
         '</div><div class="lab">Sources</div><div class="meta">' + (c.src || []).map(function (s) { return '<a href="#s-' + s + '">' + esc(s) + "</a>"; }).join(", ") + "</div></div></div>";
     });
     hc += "</section>";
