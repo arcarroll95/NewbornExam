@@ -59,6 +59,7 @@ h3{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05e
 .fl-normal{border-left-color:var(--normal)!important}.fl-variant{border-left-color:var(--variant)!important}.fl-abnormal{border-left-color:var(--abnormal)!important}.fl-emergency{border-left-color:var(--emergency)!important}
 a.chip{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:12px;background:var(--chip);color:var(--accent);text-decoration:none;font-size:14px}
 a.chip:hover{text-decoration:underline}
+.rounds .rbig{font-size:18px;font-weight:600;border-left:4px solid var(--accent);padding:6px 12px;background:var(--chip);border-radius:6px}.rounds .rpts li{font-size:16px;line-height:1.5;margin:6px 0}.rdots{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}.rdots a{width:10px;height:10px;border-radius:50%;background:var(--line)}.rdots a.on{background:var(--accent)}.rchip .kdot{font-style:normal;font-size:11px}span.chip{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:12px;background:var(--chip);font-size:14px}
 .links li{margin:0 0 8px}.links .why{color:var(--muted);font-size:13.5px;display:block;margin-left:4px}
 .links{list-style:none;padding:0;margin:0}
 .star{background:var(--chip);border-radius:8px;padding:6px 10px;font-size:14px;margin-top:10px}
@@ -165,6 +166,7 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
   <h1>Newborn Exam Explorer</h1>
   <nav class="tabs" id="tabs">
     <a href="#" data-tab="exam" class="on">Exam</a>
+    <a href="#rounds" data-tab="rounds">Rounds</a>
     <a href="#practice" data-tab="practice">Practice</a>
     <a href="#ballard" data-tab="ballard">Ballard &amp; growth</a>
     <a href="#embryo" data-tab="embryo">Embryology</a>
@@ -236,6 +238,7 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
 <script src="data/nursery.js"></script>
 <script src="data/practice.js"></script>
 <script src="data/practice-id.js"></script>
+<script src="data/rounds.js"></script>
 <script>
 // FRAME: reads the NB tables and draws them. No medical content in this script.
 (function () {
@@ -786,6 +789,45 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
       (rs.length ? '<h3>Exam regions</h3><ul class="res">' + rs.map(function (r) { return li("#r-" + r.id, r.name, "region"); }).join("") + "</ul>" : "");
   }
 
+  // ---------- Rounds tab: the presentation walkthrough (slides live in data/rounds.js) ----------
+  var ROUNDS = NB.rounds || [], slide = 0;
+  function refChip(ref) {
+    var t = ref.charAt(0), id = ref.slice(2), x = refRow(ref);
+    if (!x) { console.warn("Rounds: bad ref", ref); return ""; }
+    if (t === "b") return '<span class="chip rchip" title="' + esc(x.a) + '">' + esc(x.topic) + "</span>";
+    var tip = t === "f" ? x.next : x.dx, dot = t === "f" ? '<i class="kdot k-' + x.kind + '">●</i> ' : "";
+    return '<a class="chip rchip" href="#' + t + "-" + id + '" title="' + esc(tip || "") + '">' + dot + esc(t === "f" ? x.name : x.name) + "</a>";
+  }
+  function refRegions(refs) {
+    var out = [];
+    refs.forEach(function (ref) { var t = ref.charAt(0), id = ref.slice(2), rs = t === "f" && F[id] ? [F[id].region] : t === "c" ? condRegions(id) : [];
+      rs.forEach(function (r) { if (out.indexOf(r) < 0) out.push(r); }); });
+    return out;
+  }
+  function showRounds(n) {
+    if (!ROUNDS.length) { panel.innerHTML = "<h2>Rounds</h2><p>No slides yet.</p>"; return; }
+    slide = Math.max(0, Math.min(ROUNDS.length - 1, n || 0)); var s = ROUNDS[slide], refs = s.refs || [], body = "";
+    if (s.auto === "emergencies") {
+      var em = NB.findings.filter(function (f) { return f.kind === "emergency"; });
+      refs = em.map(function (f) { return "f:" + f.id; });
+      body = '<table class="simple"><tbody>' + order.map(function (r) {
+        var fs = em.filter(function (f) { return f.region === r.id; }); if (!fs.length) return "";
+        return '<tr><td><a href="#r-' + r.id + '">' + esc(r.name) + "</a></td><td>" + fs.map(function (f) { return refChip("f:" + f.id); }).join("") + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    } else if (refs.length) body = '<h3>On the exam</h3><div class="rrefs">' + refs.map(refChip).join("") + '</div><p class="meta">● colour = normal, reassure, work up, act now. Hover for the next step; click for the full row.</p>';
+    select(null); highlight(refRegions(refs));
+    panel.innerHTML = '<div class="rounds"><div class="crumb">Rounds · ' + (slide + 1) + " of " + ROUNDS.length + '</div><div class="rdots">' +
+      ROUNDS.map(function (x, i) { return '<a href="#rounds-' + (i + 1) + '" class="' + (i === slide ? "on" : "") + '" title="' + esc(x.title) + '"></a>'; }).join("") + "</div>" +
+      "<h2>" + esc(s.title) + '</h2><p class="rbig">' + esc(s.big) + "</p><ul class=\"rpts\">" + (s.points || []).map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" + body +
+      '<div class="btools">' + (slide > 0 ? '<button type="button" id="rprev">← ' + esc(ROUNDS[slide - 1].title) + "</button>" : "") +
+      (slide < ROUNDS.length - 1 ? '<button type="button" class="primary" id="rnext">' + esc(ROUNDS[slide + 1].title) + " →</button>" : '<button type="button" class="primary" id="rprac">Practice: Quick rounds →</button>') + "</div>" +
+      '<p class="meta">← → keys move between slides.</p></div>';
+    var b;
+    if ((b = document.getElementById("rprev"))) b.onclick = function () { go("rounds-" + slide); };
+    if ((b = document.getElementById("rnext"))) b.onclick = function () { go("rounds-" + (slide + 2)); };
+    if ((b = document.getElementById("rprac"))) b.onclick = function () { P.opts.deck = "quick"; P.opts.group = ""; go("practice"); };
+  }
+
   // ---------- routing (hash = shareable, back button works) ----------
   function go(hash) { if (location.hash.slice(1) === hash) route(); else location.hash = hash; }
   var navDepth = -1;                                       // pages visited inside the app, so Back never leaves it
@@ -795,6 +837,7 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
     document.body.classList.remove("practicing");
     var h = decodeURIComponent(location.hash.slice(1)), tab = "exam";
     if (h === "practice") { tab = "practice"; showPracticeHome(); }
+    else if (h === "rounds" || h.indexOf("rounds-") === 0) { tab = "rounds"; showRounds((parseInt(h.slice(7), 10) || 1) - 1); }
     else if (h.indexOf("r-") === 0) showRegion(h.slice(2));
     else if (h.indexOf("f-") === 0) showFinding(h.slice(2));
     else if (h.indexOf("c-") === 0) showCondition(h.slice(2));
@@ -825,6 +868,7 @@ details.more{margin:10px 0;border:1px solid var(--line);border-radius:8px;paddin
     if (e.key === "Backspace") { e.preventDefault(); return goBack(); }
     if (document.body.classList.contains("wide")) return;
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    if (/^rounds/.test(location.hash.slice(1))) { e.preventDefault(); var ns = slide + (e.key === "ArrowRight" ? 1 : -1); if (ns >= 0 && ns < ROUNDS.length) go("rounds-" + (ns + 1)); return; }
     var i = current ? order.indexOf(R[current]) : -1;
     i = e.key === "ArrowRight" ? Math.min(order.length - 1, i + 1) : Math.max(0, i - 1);
     e.preventDefault(); go("r-" + order[i].id);

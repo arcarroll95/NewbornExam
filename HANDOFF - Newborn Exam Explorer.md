@@ -169,6 +169,11 @@ Every row of findings (170), conditions (130), nursery (19), Ballard, reflexes a
 - **Lecture-note template** in the vault: `_templates/Lecture Notes COPY PASTABLE.md` (big picture, raw notes, pearls, disagreements, cards wanted, questions for Claude). Private vault file, not in this repo.
 - **Next, after the talk (owner chose this): a private "Study Rounds" app in the vault.** Same engine, loads per-course "packs" (one data folder per course: conditions, practice cards, decks), reuses this repo's engine and data by relative path instead of copying, and keeps private/qbank-derived content out of the public repo. Plan the engine split (frame code → shared file) before adding a second course. Anki export/sync after that (AnkiConnect install needs the owner's OK).
 
+
+### Added Dec 8 (night), owner request: Rounds tab + live site
+- **Live:** GitHub Pages is on (main, root) at https://arcarroll95.github.io/NewbornExam/. Added `.nojekyll`: without it Jekyll drops `data/_core.js` (underscore files) and the app breaks.
+- **Rounds tab** (`#rounds`, `#rounds-<n>`): the presentation walkthrough, 17 slides in `data/rounds.js` (`NB.add("rounds", …)`: id, title, big = one-line takeaway, points, refs = `f:`/`c:`/`b:` chips). Each slide lights its refs' regions on the baby; chips are coloured by kind, hover = next step (findings) or workup (conditions), click = full row, Back returns. ← → step slides on this tab. Order: intro, first-day normals, reassure (skin, head/face/mouth, body), cyanosis/heart, breathing, jaundice, gut, brain, eyes, GU/hips/spine, infection, glucose/IDM/screen, syndromes, nursery basics, and an auto-built **act-now list** (every `emergency` finding by region). The last slide links to Practice → Quick rounds. Slide numbers were checked against the rows they summarize.
+
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
 - Pulse-ox screen cutoffs (AAP 2020)
