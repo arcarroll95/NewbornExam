@@ -182,6 +182,13 @@ Every row of findings (170), conditions (130), nursery (19), Ballard, reflexes a
 - Rounds slides support `tables` (title/head/rows), `star`, `compare`, `pics`. New tables: breastfeeding vs breast milk jaundice; red reflex workup + cataract vs retinoblastoma; CAH enzymes; scrotal swelling (hydrocele, hernia, torsion, hematoma).
 - New diagrams: `art/jaundice-curves.svg` (schematic curves, not a nomogram), `art/bilirubin-split.svg` (unconjugated vs conjugated → causes). New source `naspghan-chole`.
 
+
+### Changed Dec 8 (after midnight), owner feedback: pictures by the baby, click-to-filter
+- **Focus mode** (Rounds slides and condition pages): pictures move to `#sidepics` under the baby, grouped by exam region. Clicking a lit region filters the page to that region's items and pictures; clicking it again (or **Show everything**) restores the full page. The filter bar also links to that region's exam page. Other pages: the baby click still opens the region page. Code: `setFocus(fn)`, `clearFocus()` (called at the top of `route()`), `sidePics(list)`, `focusBar`, `drawSlide(reg)`, `drawCondition(id, reg)`.
+- Rounds: **On the exam** chips now sit right under the takeaway (above the tables).
+- Condition pages: open on the condition alone; **⇄ Compare with another condition** reveals the compare picker. "Shares signs with" chips each have a **vs** button.
+- 7 more Commons pictures: Turner webbed neck, cystic hygroma, Beckwith-Wiedemann (annotated + infant), Pierre Robin, cri-du-chat, prune belly. 65 media rows.
+
 ## 8. Facts written from memory to double-check (⭐ check before the talk)
 None of these were looked up row by row; the rest is standard Nelson / AAP / CDC content:
 - Pulse-ox screen cutoffs (AAP 2020)
