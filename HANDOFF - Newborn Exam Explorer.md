@@ -242,3 +242,8 @@ None of these were looked up row by row; the rest is standard Nelson / AAP / CDC
 
 ## 10. Notes from other sessions / readings
 <!-- Paste or summarize relevant readings here, with the source, so the next session can use them. -->
+
+## Added Dec 10: Exam run tab (`#run`)
+- Bedside walkthrough for the nursery exam check-off. Steps + checklist in `data/examrun.js` (tables `examrun`, `rubric`), written in our own words (not the handout's text).
+- Blind mode (default): "What do you do first / next?" + a textbox + click the baby part you'd go to → Reveal (Ctrl+Enter) shows how / what to look for / what to say / trap, and the checklist lines that step covers → self-grade 3/2/1 (keys 1-3).
+- Summary scores each checklist line by its worst step grade, lights the regions to redo, "Redo the steps I didn't nail". Saved in `nbx-examrun-v1` and included in the progress backup file.

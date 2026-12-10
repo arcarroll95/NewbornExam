@@ -210,6 +210,8 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
 .dbar .s-got{background:var(--normal)}.dbar .s-part{background:var(--abnormal)}.dbar .s-miss{background:var(--emergency)}
 .resume{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-radius:12px;padding:12px 14px;margin:12px 0}
 .backup{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}.backup>div:first-child{flex:1;min-width:240px}
+.xrub{border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:color-mix(in srgb,var(--accent) 6%,var(--panel))}.xrub .lab{display:block;margin-bottom:4px}.xl{margin:4px 0 8px;padding-left:20px}.xl li{margin:4px 0}
+.rdots a.xg3{background:var(--normal)}.rdots a.xg2{background:var(--abnormal)}.rdots a.xg1{background:var(--emergency)}.rdots a.on{outline:2px solid var(--accent);outline-offset:2px}.grade button.on{background:color-mix(in srgb,currentColor 14%,var(--panel))}
 .resume b{font-size:15px}.resume .meta{flex:1;min-width:200px}
 .lastg{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-left:6px}
 .pq{font-size:23px;line-height:1.35;letter-spacing:-.01em}
@@ -229,6 +231,7 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
   <nav class="tabs" id="tabs">
     <a href="#" data-tab="exam" class="on">Exam</a>
     <a href="#rounds" data-tab="rounds">Rounds</a>
+    <a href="#run" data-tab="run">Exam run</a>
     <a href="#practice" data-tab="practice">Practice</a>
     <a href="#ballard" data-tab="ballard">Ballard &amp; growth</a>
     <a href="#embryo" data-tab="embryo">Embryology</a>
@@ -303,6 +306,7 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
 <script src="data/practice-id.js"></script>
 <script src="data/rounds.js"></script>
 <script src="data/frequency.js"></script>
+<script src="data/examrun.js"></script>
 <script>
 // FRAME: reads the NB tables and draws them. No medical content in this script.
 (function () {
@@ -797,9 +801,9 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
   }
   function exportProgress() {
     download("newborn-progress-" + new Date().toISOString().slice(0, 16).replace(":", "") + ".json",
-      { format: "nbx-progress/1", saved: new Date().toISOString(), grades: loadJ(STORE), feedback: loadJ(FB), round: loadJ(ROUND) });
+      { format: "nbx-progress/1", saved: new Date().toISOString(), grades: loadJ(STORE), feedback: loadJ(FB), round: loadJ(ROUND), examrun: loadJ(XR) });
     try { localStorage.setItem(BK, String(Date.now())); } catch (e) {}
-    showPracticeHome();
+    if (document.body.classList.contains("running")) showRun(); else showPracticeHome();
   }
   function importProgress(file) {
     var r = new FileReader();
@@ -814,7 +818,8 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
         if (d.round.opts) for (var k in d.round.opts) P.opts[k] = d.round.opts[k];
         saveRound(); took = true;
       }
-      alert("Loaded: " + ng + " grade(s), " + nf + " comment(s)" + (took ? ", and your round in progress" : "") + ".");
+      var tookX = false; if (d.examrun && d.examrun.i != null && (d.examrun.t || 0) > (X.t || 0)) { X = d.examrun; saveJ(XR, X); tookX = true; }
+      alert("Loaded: " + ng + " grade(s), " + nf + " comment(s)" + (took ? ", your round in progress" : "") + (tookX ? ", your exam run" : "") + ".");
       showPracticeHome();
     };
     r.readAsText(file);
@@ -1072,6 +1077,86 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
     if ((b = document.getElementById("rprac"))) b.onclick = function () { P.opts.deck = "quick"; P.opts.group = ""; go("practice"); };
   }
 
+  // ---------- Exam run: a bedside walkthrough of a graded exam (steps and checklist live in data/examrun.js) ----------
+  // Blind mode hides the step name: you say (type) what you'd do next and click the part of the baby you'd go to, then reveal and self-grade 3/2/1.
+  var XSTEPS = NB.examrun || [], RUB = NB.rubric || [], XR = "nbx-examrun-v1";
+  var X = loadJ(XR); if (X.i == null) X = { i: 0, ans: {}, pick: {}, g: {}, rev: false, blind: true, only: null };
+  function saveX() { X.t = Date.now(); saveJ(XR, X); }
+  var XG = { 3: ["Done right", "g-got"], 2: ["Done, not quite", "g-part"], 1: ["Missed", "g-miss"] };
+  function xList() { return X.only && X.only.length ? X.only : XSTEPS.map(function (s, i) { return i; }); }
+  function showRun() {
+    document.body.classList.add("running");
+    var L = xList(), pos = L.indexOf(X.i); if (pos < 0) { X.i = L[0]; pos = 0; }
+    if (X.done) return runSummary();
+    var s = XSTEPS[X.i], rev = X.rev, pick = X.pick[s.id];
+    select(rev ? s.region : (pick || null)); highlight(rev ? [s.region] : []);
+    var dots = '<div class="rdots">' + XSTEPS.map(function (x, i) { var g = X.g[x.id]; return '<a href="#run" data-xi="' + i + '" title="' + esc(x.title) + '" class="' + (i === X.i ? "on " : "") + (g ? "xg" + g : "") + '"></a>'; }).join("") + "</div>";
+    var h = '<div class="crumb">Exam run · step ' + (pos + 1) + " of " + L.length + (X.only ? " (redoing misses)" : "") + ' · <label style="cursor:pointer"><input type="checkbox" id="xblind"' + (X.blind ? " checked" : "") + "> Blind (hide the step name)</label></div>" + dots +
+      '<div class="pbar"><span style="width:' + Math.round(pos / L.length * 100) + '%"></span></div>' +
+      (X.blind && !rev ? '<h2 class="pq">' + (pos === 0 && !X.only ? "You walk up to the baby. What do you do first?" : "What do you do next, and how?") + "</h2>" +
+        '<p class="meta">Type what you would do, say and look for. Click the part of the baby you would go to next' + (pick ? ': you picked <b>' + esc(R[pick].name) + "</b>" : "") + ".</p>"
+        : "<h2>" + esc(s.title) + '</h2><p class="pq" style="font-size:18px">' + esc(s.prompt) + "</p>");
+    if (!rev) h += '<textarea id="xans" rows="5" placeholder="What I do, how I do it, what I\'m looking for, what I say out loud...">' + esc(X.ans[s.id] || "") + "</textarea>" +
+      '<div class="btools"><button type="button" class="primary" id="xrev">Reveal (Ctrl+Enter)</button>' + (pos > 0 ? '<button type="button" id="xprev">← Previous step</button>' : "") + '<button type="button" id="xend">Finish and see my score</button></div>';
+    else {
+      var ok = !pick || pick === s.region || (s.region === "heart" && pick === "chest") || (s.region === "abdomen" && /liver|spleen|kidneys/.test(pick)) || (s.region === "ears" && pick === "nose") || (s.region === "eyes" && pick === "face");
+      h += 
+        (pick ? '<p class="meta">' + (ok ? "✓ You went to the right place." : "You went to <b>" + esc(R[pick].name) + "</b>; the usual next stop is <b>" + esc(R[s.region].name) + "</b> (order is flexible; quiet things first, hips and Moro last).") + "</p>" : "") +
+        (X.ans[s.id] ? '<div class="yours"><span class="lab">What you wrote</span>' + esc(X.ans[s.id]) + "</div>" : "") +
+        (s.rubric.length ? '<div class="xrub"><span class="lab">On the grading checklist</span>' + s.rubric.map(function (id) { var r = RUB.filter(function (x) { return x.id === id; })[0]; return r ? "<div>☐ " + esc(r.item) + "</div>" : ""; }).join("") + "</div>" : '<p class="meta">Not its own checklist line, but evaluators expect it.</p>') +
+        "<h3>How</h3>" +
+        '<ul class="xl">' + s.how.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+        "<h3>What you're looking for</h3><ul class=\"xl\">" + s.look.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+        '<div class="star" style="border-left-color:var(--accent)"><b>Say it out loud:</b> ' + esc(s.say) + "</div>" +
+        '<div class="star"><b>Trap:</b> ' + esc(s.trap) + "</div>" +
+        (s.ballard ? '<p class="meta"><a href="#ballard">Open the Ballard score →</a></p>' : "") +
+        '<div class="grade"><span class="meta">How did you do?</span>' + [3, 2, 1].map(function (n) { return '<button type="button" data-xg="' + n + '" class="' + XG[n][1] + (X.g[s.id] == n ? " on" : "") + '">' + n + " · " + XG[n][0] + "</button>"; }).join("") + "</div>";
+    }
+    panel.innerHTML = h;
+    focusRender = function (reg) { if (X.rev) return; var sx = XSTEPS[X.i]; if (reg) X.pick[sx.id] = reg; else delete X.pick[sx.id]; saveX(); showRun(); };
+    var ta = document.getElementById("xans");
+    if (ta) {
+      var at; ta.oninput = function () { X.ans[s.id] = ta.value; clearTimeout(at); at = setTimeout(saveX, 400); };
+      ta.onkeydown = function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); xReveal(); } };
+      document.getElementById("xrev").onclick = xReveal;
+      document.getElementById("xend").onclick = function () { X.done = true; saveX(); showRun(); };
+      var pb = document.getElementById("xprev"); if (pb) pb.onclick = function () { X.i = L[pos - 1]; X.rev = false; saveX(); showRun(); };
+      ta.focus();
+    }
+    document.getElementById("xblind").onchange = function () { X.blind = this.checked; saveX(); showRun(); };
+    panel.querySelectorAll("[data-xi]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); X.i = +a.dataset.xi; X.rev = false; X.only = null; saveX(); showRun(); }; });
+    panel.querySelectorAll("[data-xg]").forEach(function (b) { b.onclick = function () { xGrade(+b.dataset.xg); }; });
+    window.scrollTo(0, 0);
+  }
+  function xReveal() { var ta = document.getElementById("xans"); if (ta) X.ans[XSTEPS[X.i].id] = ta.value; X.rev = true; saveX(); showRun(); }
+  function xGrade(n) {
+    var L = xList(), pos = L.indexOf(X.i); X.g[XSTEPS[X.i].id] = n; X.rev = false;
+    if (pos >= L.length - 1) X.done = true; else X.i = L[pos + 1];
+    saveX(); showRun();
+  }
+  function runSummary() {
+    select(null);
+    var worst = function (ids) { var w = 0; ids.forEach(function (id) { var g = X.g[id]; if (g && (!w || g < w)) w = g; }); return w; };
+    var rows = RUB.map(function (r) { var st = XSTEPS.filter(function (s) { return s.rubric.indexOf(r.id) >= 0; }); return { r: r, steps: st, g: worst(st.map(function (s) { return s.id; })) }; });
+    var n3 = rows.filter(function (x) { return x.g === 3; }).length, missSteps = [];
+    XSTEPS.forEach(function (s, i) { if (X.g[s.id] && X.g[s.id] < 3) missSteps.push(i); });
+    var lit = []; missSteps.forEach(function (i) { if (lit.indexOf(XSTEPS[i].region) < 0) lit.push(XSTEPS[i].region); }); highlight(lit);
+    var h = "<h2>Exam run: your checklist</h2>" +
+      '<div class="score"><div><b class="g-got">' + n3 + "/" + RUB.length + '</b>checklist items done right</div><div><b class="g-miss">' + missSteps.length + "</b>steps to redo</div></div>" +
+      '<p class="meta">Scored like the nursery check-off card: 3 = done appropriately, 2 = done inappropriately, 1 = not done. Each checklist line takes your worst grade on the steps that cover it. Regions to redo are lit on the baby.</p>' +
+      '<div class="tscroll"><table class="simple rtable"><thead><tr><th>Checklist item</th><th>You</th><th>Step</th></tr></thead><tbody>' +
+      rows.map(function (x, k) { return (k === 0 || rows[k - 1].r.group !== x.r.group ? '<tr><td colspan="3" class="cmpsec"><b>' + esc(x.r.group) + "</b></td></tr>" : "") + "<tr><td>" + esc(x.r.item) + "</td><td>" + (x.g ? '<b class="' + XG[x.g][1] + '">' + x.g + "</b> " + XG[x.g][0] : '<span class="meta">not graded</span>') + "</td><td>" +
+        x.steps.map(function (s) { return '<a href="#run" data-xi="' + XSTEPS.indexOf(s) + '">' + esc(s.title) + "</a>"; }).join("<br>") + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+      '<div class="btools">' + (missSteps.length ? '<button type="button" class="primary" id="xredo">Redo the ' + missSteps.length + " steps I didn't nail</button>" : "") +
+      '<button type="button" id="xagain">Start a fresh run</button><button type="button" id="xexport">⬇ Save progress file</button></div>';
+    panel.innerHTML = h;
+    var b;
+    if ((b = document.getElementById("xredo"))) b.onclick = function () { X.only = missSteps; X.i = missSteps[0]; X.rev = false; X.done = false; saveX(); showRun(); };
+    document.getElementById("xagain").onclick = function () { if (!confirm("Start a fresh run? Your typed answers and grades for this run are cleared.")) return; X = { i: 0, ans: {}, pick: {}, g: {}, rev: false, blind: X.blind, only: null }; saveX(); showRun(); };
+    document.getElementById("xexport").onclick = exportProgress;
+    panel.querySelectorAll("[data-xi]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); X.i = +a.dataset.xi; X.rev = false; X.done = false; X.only = null; saveX(); showRun(); }; });
+  }
+
   // ---------- routing (hash = shareable, back button works) ----------
   function go(hash) { if (location.hash.slice(1) === hash) route(); else location.hash = hash; }
   var navDepth = -1;                                       // pages visited inside the app, so Back never leaves it
@@ -1081,7 +1166,9 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
     document.body.classList.remove("practicing");
     clearFocus();
     var h = decodeURIComponent(location.hash.slice(1)), tab = "exam";
-    if (h === "practice") { tab = "practice"; showPracticeHome(); }
+    document.body.classList.remove("running");
+    if (h === "run") { tab = "run"; showRun(); }
+    else if (h === "practice") { tab = "practice"; showPracticeHome(); }
     else if (h === "rounds" || h.indexOf("rounds-") === 0) { tab = "rounds"; showRounds((parseInt(h.slice(7), 10) || 1) - 1); }
     else if (h.indexOf("r-") === 0) showRegion(h.slice(2));
     else if (h.indexOf("f-") === 0) showFinding(h.slice(2));
@@ -1111,6 +1198,7 @@ table.simple th{background:transparent}table.simple tr:hover td{background:color
   q.addEventListener("input", function () { clearTimeout(qt); qt = setTimeout(function () { var v = q.value.trim(); if (v.length > 1) showSearch(v); else route(); }, 150); });
   document.addEventListener("keydown", function (e) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (document.body.classList.contains("running")) { if (X.rev && /^[123]$/.test(e.key)) { e.preventDefault(); xGrade(+e.key); } return; }
     if (document.body.classList.contains("practicing")) {   // practice keys: 1/2/3 grade after reveal
       if (P.revealed && /^[123]$/.test(e.key)) { e.preventDefault(); grade(["got", "part", "miss"][+e.key - 1]); }
       return;
